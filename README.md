@@ -1339,3 +1339,4 @@ curl -s -X POST http://localhost:8080/v1/access/evaluate -H 'Content-Type: appli
 - **设计器与任务中心**：新增 `apps/console/lib/process-approval.ts`（审批方式选项、角标、进度文案、requiredApprovals 规范化）；`ProcessDesigner.tsx` userTask 属性面板增加「审批方式」下拉与 ratio 的「通过所需人数」输入，非 role 审批人时提示并自动重置为单人审批，画布节点卡/列表行显示「会签 / 或签 / 比例会签 · 需 N 人」角标；待办列表副标题与 `/tasks/{taskId}` 详情页显示「会签 · 已通过 1/3」进度。
 - **测试**：后端新增 `ApprovalGroupPolicyTest`（5 个）、`ProcessGraphValidatorTest`（3 个会签校验用例）、`ProcessRuntimeServiceTest`（8 个建组/会签逐人通过/最终通过流转/任一驳回/或签/比例会签保持与拒绝/无人持有回退用例）；前端新增 `tests/process-approval.test.mjs`（7 个）。`SKIP_INSTALL=1 node scripts/verify.mjs` 全量通过（后端 146 tests、前端 43 tests + typecheck + build、契约 167 operations）。
 - **边界**：多人审批仅支持应用角色（按角色持有人展开，不指定多用户列表）；并行网关、会签节点内转交后的人数变化、比例会签动态调整未在本期范围。
+# taodan
