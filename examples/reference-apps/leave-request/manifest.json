@@ -1,0 +1,13 @@
+{
+  "name": "员工请假申请（手工参考应用）",
+  "mode": "manual-ir-only",
+  "appSpecFile": "appspec.json",
+  "documents": [
+    {"artifactKey": "form.leave.request", "kind": "form", "file": "formdef.json"},
+    {"artifactKey": "rule.leave.approval", "kind": "rule", "file": "ruleset.json"},
+    {"artifactKey": "process.leave.request", "kind": "process", "file": "processdef.json"},
+    {"artifactKey": "view.leave.my", "kind": "view", "file": "viewdef.json"},
+    {"artifactKey": "perm.leave.v1", "kind": "permission", "file": "permissionpolicy.json"},
+    {"artifactKey": "test.leave.three-days", "kind": "testcase", "file": "testcase.json"}
+  ]
+}

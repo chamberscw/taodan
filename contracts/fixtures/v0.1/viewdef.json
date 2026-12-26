@@ -1,0 +1,45 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "appSpecRef": "appspec.expense@1.2",
+  "kind": "ViewDef",
+  "spec": {
+    "columns": [
+      {
+        "fieldRef": "field.expense.amount",
+        "format": "amount",
+        "label": "付款金额",
+        "sortable": true
+      },
+      {
+        "fieldRef": "field.expense.type",
+        "format": "badge",
+        "label": "费用类型"
+      }
+    ],
+    "dataSource": {
+      "entityId": "entity.expense_claim"
+    },
+    "filters": [
+      {
+        "control": "select",
+        "fieldRef": "field.expense.type",
+        "id": "filter.type",
+        "label": "费用类型"
+      }
+    ],
+    "kind": "list",
+    "roleBindings": [
+      {
+        "isDefault": true,
+        "roleId": "role.purchase_specialist"
+      }
+    ],
+    "sort": [
+      {
+        "direction": "desc",
+        "fieldRef": "field.expense.amount"
+      }
+    ],
+    "title": "付款申请列表"
+  }
+}

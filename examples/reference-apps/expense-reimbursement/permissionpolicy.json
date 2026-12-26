@@ -1,0 +1,48 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "appSpecRef": "appspec.expense@1.2",
+  "kind": "PermissionPolicy",
+  "spec": {
+    "grants": [
+      {
+        "actions": [
+          "read",
+          "create",
+          "update",
+          "submit"
+        ],
+        "fieldRules": [
+          {
+            "access": "read",
+            "fieldRef": "field.expense.amount"
+          },
+          {
+            "access": "write",
+            "fieldRef": "field.expense.type"
+          }
+        ],
+        "id": "grant.claim.read",
+        "resource": {
+          "id": "entity.expense_claim",
+          "kind": "entity"
+        },
+        "roleId": "role.purchase_specialist",
+        "rowFilter": {
+          "left": {
+            "var": "record.submitter"
+          },
+          "op": "eq",
+          "right": {
+            "var": "actor.id"
+          }
+        }
+      }
+    ],
+    "roles": [
+      {
+        "id": "role.purchase_specialist",
+        "name": "采购专员"
+      }
+    ]
+  }
+}

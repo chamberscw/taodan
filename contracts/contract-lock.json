@@ -1,0 +1,2900 @@
+{
+  "schemaVersion": 1,
+  "ir": {
+    "kinds": [
+      "AppSpec",
+      "FormDef",
+      "ProcessDef",
+      "RuleSet",
+      "ViewDef",
+      "PermissionPolicy",
+      "TestCase"
+    ],
+    "definitions": {
+      "Provenance": {
+        "digest": "3dc8d7ffa1570271b91365661cf672c014c5b9b96d3da9f1f51078f694127510",
+        "required": [
+          "basis",
+          "requirementRefs"
+        ],
+        "properties": [
+          "agentRunId",
+          "assumptionRefs",
+          "basis",
+          "changeSetId",
+          "evidenceRefs",
+          "requirementRefs",
+          "sourceAppSpec"
+        ]
+      },
+      "ValueExpr": {
+        "digest": "de12b608fd57d537dd12b245a43774c5455a9a0d62f19fe9571245ade14aa3be",
+        "required": [],
+        "properties": []
+      },
+      "ConditionExpr": {
+        "digest": "57c25f5ce53cf3519ca88de386f322e27d5c52489111ce63531f98c8579083bd",
+        "required": [
+          "op"
+        ],
+        "properties": [
+          "arg",
+          "args",
+          "left",
+          "op",
+          "right",
+          "value",
+          "values"
+        ]
+      },
+      "FieldType": {
+        "digest": "0f011da7203c928806cd4a9266b70e6f0723141b41be9bd177ede1b70ac6b8cb",
+        "required": [],
+        "properties": []
+      },
+      "Option": {
+        "digest": "3c3ffedc8ed7361a0f885e83c2795cf0da8aeca179bb645efbb40cfe90a3349c",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": [
+          "disabled",
+          "label",
+          "value"
+        ]
+      },
+      "Validator": {
+        "digest": "94d138837f10815c4f11cccac5858e7c41c7bfcd278fd305b1987423926883a7",
+        "required": [
+          "id"
+        ],
+        "properties": [
+          "code",
+          "expr",
+          "id",
+          "message",
+          "provenance",
+          "ruleRef"
+        ]
+      },
+      "FieldDef": {
+        "digest": "65c008d883df2c7cc8a9aac19f1e34b33ed065055de1f5d1247bfc9f57dab542",
+        "required": [
+          "id",
+          "key",
+          "label",
+          "type"
+        ],
+        "properties": [
+          "currency",
+          "helpText",
+          "id",
+          "key",
+          "label",
+          "max",
+          "maxLength",
+          "min",
+          "minLength",
+          "multiple",
+          "options",
+          "pattern",
+          "placeholder",
+          "provenance",
+          "readOnlyWhen",
+          "required",
+          "requiredWhen",
+          "type",
+          "validators",
+          "visibleWhen"
+        ]
+      },
+      "FieldRef": {
+        "digest": "9ac136edb99a2063b3091602181c8d2022fdccb5b514991319d58544c2e57e95",
+        "required": [],
+        "properties": []
+      },
+      "AppSpec": {
+        "digest": "be3f5cc3b2cb4245e746a6b08e2ff110d1b1488f8c00a0b863cf4c7a80e9a16a",
+        "required": [
+          "apiVersion",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "kind",
+          "spec"
+        ]
+      },
+      "FormDef": {
+        "digest": "094ae2fec06b5ed778854ebc97a376e541b03b3128c75d0315888f72be106689",
+        "required": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      },
+      "Assignment": {
+        "digest": "862e05eb44ec8c33736fe6635b8873d4097a931265a35c39ab9cc956e78d7bce",
+        "required": [
+          "kind"
+        ],
+        "properties": [
+          "kind",
+          "roleId",
+          "userId"
+        ]
+      },
+      "ProcessNode": {
+        "digest": "487c9e96e78a9e8fd126b4bca5e133921b4af43cac9bdbb6d2b0d3ffc32d035e",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": [
+          "assignment",
+          "defaultFlow",
+          "formRef",
+          "id",
+          "name",
+          "type"
+        ]
+      },
+      "ProcessDef": {
+        "digest": "ac4b9e4ddaa1f15aaec0bc7fece399bde7a5a6ad37c468cb5f277f02f9b6b488",
+        "required": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      },
+      "RuleSet": {
+        "digest": "29fe104aaa764d58414582bb4806beb5fdb18fc302d07b90a368966b92cdbb2a",
+        "required": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      },
+      "ViewDef": {
+        "digest": "fdc3988e1ae9eb0f3952c776f1287fc00b6048b9be4fa28b2f6cf106557fc925",
+        "required": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      },
+      "PermissionPolicy": {
+        "digest": "218de326454a5b5d6dda8189c889271d08f7b33f58341e0f03f445c1a331d902",
+        "required": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      },
+      "TestCase": {
+        "digest": "1b39849338fdcd9f3e0b3ac7bba09817d236ba84b34eac6f70809bd284787be6",
+        "required": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      }
+    }
+  },
+  "openapi": {
+    "version": "0.21.5",
+    "operations": {
+      "GET /v1/health": "be36b29955d0965d35265ba2e71177a67ffdbe4ef2e12b69f324116ffe03b67f",
+      "GET /v1/projects": "128a38903c2360414a5a3bb5e74f09ed199c92f3dd121b06638f51c046f04562",
+      "POST /v1/projects": "782bfe8b4391f2b1df6e0a1e97e0692367d893000cfaf043a9b90bb32b6944c0",
+      "GET /v1/projects/{projectId}": "d864337417e3fba4e6547739b8633be62f09ccecc3ca890cc4263924e7f7bfb9",
+      "DELETE /v1/projects/{projectId}": "4fd493d8e114b9fa6d925f8aeb53a06fccd8f627cbcb4cb7ce07be366e5d2f07",
+      "GET /v1/projects/{projectId}/requirements": "40c2626a65c6053c4fa758d0abf57393650f4db6035d1a1ebd8490d07a5cc999",
+      "POST /v1/projects/{projectId}/requirements": "a89bf32bf717d6ad1b315f78b9c87225fc12ecde225daaae348f74bebb273b96",
+      "GET /v1/requirements/{requirementId}": "2a4e9e468947000f66b15b0a7e8be5ba7497103bf02d4234ad69c9029315e00a",
+      "GET /v1/projects/{projectId}/artifacts": "bbb42ab4271f0636d268efb52180c497ef905a59143e04e67b4c5c62da36b6b6",
+      "GET /v1/artifacts/{artifactId}": "e701aece593050031a02ad14e2c8caf8f05ed2389bae57d2bdf91623fe3deead",
+      "GET /v1/artifacts/{artifactId}/revisions/{revisionNo}": "4ff74c62ea77ec24c0be155d1b2861e908675db9b00ad2ac18ccbb621b3fd42d",
+      "GET /v1/projects/{projectId}/change-sets": "90b2650372e208560ddc7163d4a9074d397c255ed5136802bbfd919894b2bd34",
+      "POST /v1/projects/{projectId}/change-sets": "8576fc550296c2444de2254bfb28f46892a3e7fff440dd4703472d54b6b39237",
+      "GET /v1/change-sets/{changeSetId}": "3f18fd0da1bfb3646bb9cac4e4cf30c56ba93cefbd292919e7a3fa03426b40d8",
+      "POST /v1/change-sets/{changeSetId}/validate": "2944aa95f5e62eb883de8525c2f236d30d78ced0efa242055b0850c28c40d870",
+      "POST /v1/change-sets/{changeSetId}/reject": "f5142995932b545376950c978f5953068c3642898c250414ad8ebff886c915d1",
+      "POST /v1/change-sets/{changeSetId}/apply": "d801efb4a7e4f06b8d27e25df920bd3870ff9c902c11e5e7de55d3bc0280dabe",
+      "POST /v1/lowcode/forms/{artifactId}/evaluate": "aed7ef568c53c9367f7d2336d2b13b22b228819bbe46d3408b4188b0f669f948",
+      "POST /v1/lowcode/rules/{artifactId}/evaluate": "d745c6c93e59781226cda8e6ef2a9956546d6b4bb4c8801c006e132cacb03e20",
+      "POST /v1/lowcode/processes/{artifactId}/validate": "6782674c6159b5931a4e7608d2a308b7174c8c959d041a6d615ae908ad25bf1d",
+      "POST /v1/lowcode/permissions/{artifactId}/check": "3bc78b47dd9e98766b25c919df999752fd32ea75121e16aee9c5a90554aea33a",
+      "GET /v1/access/catalog": "d0d4f064a616b13ca5a9875bfea20e678b89ac1aa4c8d08688d02bf598f8937a",
+      "GET /v1/access/me": "6156dbe56657f109c1e9200517a0ea5cb0746c6967ffe2557e09341f9975a0ab",
+      "GET /v1/access/assignments": "be34ff8a52f2d1fcac94772e217f6f57d271adcc68d774cc0e0d790a98e472d3",
+      "POST /v1/access/assignments": "0dab9ac2cd67af5d557e223665731fc33b33c2e39c290147d6d36e18af839a07",
+      "DELETE /v1/access/assignments": "eeb8259866e31efa703112843f8e31a7527447d127983b65bcd34eae9d1e8296",
+      "POST /v1/access/evaluate": "0defa2c7e4b0f54fcfd03f53e4e0319a499fa5faf392a3011261389ec958759b",
+      "GET /v1/requirements/{requirementId}/analysis": "c1848ff740c57e122c2e81a1e9f52e027f03cec90e14e14d4d1256a16e7c0819",
+      "POST /v1/requirements/{requirementId}/analysis": "c1848ff740c57e122c2e81a1e9f52e027f03cec90e14e14d4d1256a16e7c0819",
+      "GET /v1/requirements/{requirementId}/clarifications": "35327d5861500614f97886bc7ab89a8e2fe27203af9e5a350df0e7e93d0d670b",
+      "POST /v1/clarifications/{clarificationId}/respond": "80efe339c42e3bfc844558cb630b7c6fa192efece45db12c55f2d06d4cc88d71",
+      "GET /v1/requirements/{requirementId}/app-specs": "c41471de4fdf3653d0bb7905d894043afa8902687ccc916b45afd470f8405192",
+      "POST /v1/requirements/{requirementId}/app-specs": "4bba81bf1cfb14e02b9cbc47c37cc0f4e528e7505886da1787c57dd00933382a",
+      "GET /v1/app-specs/{appSpecId}": "5bbbede30c4e9fd8eb34ea2ba971a2e38f27a6e3780e5816237b49df4b16496e",
+      "PUT /v1/app-specs/{appSpecId}": "c4359e7672ad63ba5e7a2f9353cfe0b4f9a16eb03b3e254b5fc6b79cd71998ec",
+      "POST /v1/app-specs/{appSpecId}/confirm": "8421c7c65ca40efcb3da5864cc2c83b242e6dc4903a44665ceab88c4a623cf77",
+      "GET /v1/requirements/{requirementId}/attachments": "d5b356921b9b397bff71058bf01e68a90678ac14ec72eae732f1e716f722c8a1",
+      "POST /v1/requirements/{requirementId}/attachments": "8420f459e67b5213a07cda3201125804bd79947ec2915391c90d2133df596ab1",
+      "GET /v1/attachments/{attachmentId}": "bc001a0aff559db0eddf6ab34cbc89401769dda406e27f74e67a293170040287",
+      "POST /v1/attachments/{attachmentId}/reparse": "bc001a0aff559db0eddf6ab34cbc89401769dda406e27f74e67a293170040287",
+      "GET /v1/attachments/{attachmentId}/content": "4402bbc89864510a1073920149e37ed362a0cfc0d270b521ff785e224640ae0b",
+      "GET /v1/app-specs/{appSpecId}/generation-plans": "9ed1ba6978b1dca03a4d4853c11bfe75c5bde1bb32e25d90bf72e7fcfab02b68",
+      "POST /v1/app-specs/{appSpecId}/generation-plans": "1c896509d00d6ae5aef1380e583947bb89d0de5b926e098faeb4d201073e1f7b",
+      "GET /v1/projects/{projectId}/generation-plans": "0d19e6195f6ad15736e4d6349ac44b86f0da9a41f11e52834b6f7d6d3985cf54",
+      "GET /v1/generation-plans/{planId}": "e19ecbaf79fd86a6045ad598da9f436ed3148d1333af845ab69a2ccffc3f3b2b",
+      "POST /v1/generation-plans/{planId}/run": "e19ecbaf79fd86a6045ad598da9f436ed3148d1333af845ab69a2ccffc3f3b2b",
+      "POST /v1/generation-plans/{planId}/cancel": "e19ecbaf79fd86a6045ad598da9f436ed3148d1333af845ab69a2ccffc3f3b2b",
+      "GET /v1/generation-plans/{planId}/coverage": "dbbf065ac7120a15ecd7cc4a78435f2b5b1a8ac362f078bb67613d79580caef3",
+      "POST /v1/lowcode/forms/validate": "509992d9fcdb93aab04fbe74fa6924f3169f9e02ccf0a89db14edf1507e79474",
+      "POST /v1/lowcode/processes/validate": "70a049e110de1a70b7b9c6c17af1957215d7088519a7b9412e86d3111030f5a1",
+      "GET /v1/change-sets/{changeSetId}/diff": "054ca355126a9be274ed6f037a216c7a6d92e997cc7aed54ebe933e9e34623c5",
+      "GET /v1/engine-adapters": "6c7bc994ea43b8d6b87b836cf37028c6b8393212c82ae91650555913bda00d23",
+      "POST /v1/engine-adapters/{engine}/validate": "92f8795182d99e9ebcb834ab0863c0ab5108f7c49cfd52f48728b1bf765e1f59",
+      "POST /v1/engine-adapters/{engine}/compile": "a2c2370344f10a9b707a501f4001d303380a9b00294607fb7b66bb7f7a6e7220",
+      "POST /v1/engine-adapters/{engine}/simulate": "057af488466b2085bb545520a36c63a95548acb66e71aaf9436d0e973257d663",
+      "GET /v1/audit-events": "eef99fa62d1605cd2c296c5beef0454a8bdd6a35682499cbbb9674fd772971a6",
+      "POST /v1/agent-scopes": "93214b79dbcf959000439f5383b8cb3612ec7ccb1290ebfea4d24abe1f277d3e",
+      "GET /v1/agent-scopes/{scopeId}": "721998e9e75b727057e34eba882d090e3b37dced6bd4553b91813e45098a0037",
+      "POST /v1/agent-scopes/{scopeId}/authorize": "afc6db9c97345f90cee16aa7ae7015babac99bf0833ae76caed9ef721beb0564",
+      "POST /v1/agent-scopes/{scopeId}/revoke": "d005acb0b30f9f1b16d4b2be3f09418bb8043c3af23aec6825e76eec061d849f",
+      "GET /v1/model-gateway/policy": "9e306eceb08d7a188e339d40efa8fc48a40b95482b1346305491670962109105",
+      "PUT /v1/model-gateway/policy": "d57c2033e8f6a10957b43369ec77a29e7479d212055c7bbe81e72c2771d350d0",
+      "POST /v1/model-gateway/preview": "5501c47bd41de12e1327ac30e7e234f832a5d7fbee9c7a83f3d412d53d49553c",
+      "GET /v1/evaluations/baseline": "ce00f961abb28180bbd356e7065e084810a2cf4f639c835e22feabf0362737b9",
+      "GET /v1/evaluations/baseline/runs": "c0d36998c9eab1cf52d776c10efa9318ef0b74abde848841bf60a5fec3690062",
+      "POST /v1/evaluations/baseline/runs": "5b69289689658e76eae14747a78a6a6a89ecb324684be38944ab0c7cdeefde0a",
+      "POST /v1/projects/{projectId}/reference-apps/import": "876b6e3de4565e26083e0f7320d19ada3352413c91dc619848b92021b3ef9f28",
+      "GET /v1/projects/{projectId}/releases": "e444dd9a4112cdf0bb0361619b23fbeaf722e68282ec5eaa000c1aa4bfaa4b35",
+      "POST /v1/projects/{projectId}/releases": "2d8df6c23400e89d43a6ac9c0f07cdb7b9f4da417c19100c3669eeee7572b42e",
+      "GET /v1/releases/{releaseId}": "5d02fe94905182426da59b4cb905f5b3766ab13040749430afd7894d04a77721",
+      "POST /v1/releases/{releaseId}/promote": "ebad3df5e7e8be62e7ddb0e2013a2cbb2a381f3773a8b2a64fd2ba046a93cb98",
+      "POST /v1/releases/{releaseId}/rollback": "bf4c4a5374864e1dd128908d3aab0b7e645697b4baf7e09b6268f23b56f0bf10",
+      "POST /v1/test-cases/{artifactId}/simulate": "1b9248706008b4558dbb323eca7176c84d324c21b12f6568ab8bf1cdcdfc7edc",
+      "POST /v1/lowcode/rules/validate": "620104ea83474e9ca6d49307586850e6635a24f6fa50d32f8a8b43e16865487e",
+      "POST /v1/lowcode/rules/evaluate-candidate": "0d8bf691a281c8e7ddcb808e9c7a1469710df8eaa9dfdc79b0aed47d3c2821ff",
+      "GET /v1/artifacts/{artifactId}/revisions": "5f2e2d1cde9eada1cbac02d819c40521a22727cf7bbcdb42750051d3786e182f",
+      "GET /v1/projects/{projectId}/locks": "4ae7e669a6703576fd2760fe77c61d99d51e9254901143285c61cd27eca7a7eb",
+      "POST /v1/projects/{projectId}/locks": "8f5c0f5440f24f9e470629a27c477f2044ffab60845a198a337cb4dec9ed7046",
+      "DELETE /v1/locks/{lockId}": "38f029ea62f8ca35cc468c6012d5824c48a51135425d582920b5e61536433189",
+      "POST /v1/artifacts/{artifactId}/local-suggestions": "127836cd9f337a04ae71c909edacb9c084a93a7cb0f6a98bab111bc28e2d6383",
+      "GET /v1/local-suggestions/{suggestionId}": "7503a80c370e8db79192e5bc5c892df1faf1c63e98cc23c6ac8b4b778cdc3552",
+      "POST /v1/local-suggestions/{suggestionId}/accept": "bce1e2f2ccdf3a05463e92c7b7b6fc58e851d1b5e588680b587737fb44061d4f",
+      "POST /v1/local-suggestions/{suggestionId}/ignore": "7503a80c370e8db79192e5bc5c892df1faf1c63e98cc23c6ac8b4b778cdc3552",
+      "GET /v1/releases/{releaseId}/preflight": "e2cfd0477788474d39e3323ce3e31914e83500d97a05113a11905030af102f9e",
+      "POST /v1/releases/{releaseId}/preflight": "e2cfd0477788474d39e3323ce3e31914e83500d97a05113a11905030af102f9e",
+      "POST /v1/releases/{releaseId}/traffic": "9615b4e94f980865dfb92ddb02cca6e48527d0ff5e7d0c44ce110de41af4c130",
+      "POST /v1/releases/{releaseId}/pause": "1a669244671940ba25842b86de4c6c7a4143b6350174cec0e94d86eefe7b397c",
+      "POST /v1/releases/{releaseId}/health": "c5d0c4d986be573a6f4bffb5c1fead2f0df9042485a30b946a2e8e323c0c7159",
+      "GET /v1/projects/{projectId}/instances": "e56d249c87ffde16e94a08990536a7a4e8948b08134505512cccbe1bee1f4f41",
+      "POST /v1/projects/{projectId}/instances": "5664eb43289ceaf494f6552eb42b60759ba6144113f98cfcf6037878fdb0f117",
+      "GET /v1/projects/{projectId}/runtime-processes": "e100b1d1fe6a9e807445a3b94d22e3f78710c3bd55dcf55806f224a275f1bc04",
+      "GET /v1/projects/{projectId}/runtime-views/my-applications": "9cf9c03facdbb62a4193eeddaab5e92496159a1e875102aa46f4b7159d83e5fe",
+      "GET /v1/projects/{projectId}/runtime-views/open-tasks": "e4a9f2f90a416cac9020d76eb1175459f7707cb15b522890e84804135725bd68",
+      "GET /v1/projects/{projectId}/runtime-views/done-tasks": "d245660a2ec4d3f4a85b59176e8e2e25778c2adbbbc96d68720f5fdada02a416",
+      "POST /v1/projects/{projectId}/view-designer/done-view": "c86d0a65b33e466d900bd5f9dd7a1a99cb8da3e5efb4d3c0b706608d61bc6a48",
+      "GET /v1/instances/{instanceId}": "fff5e40a2a7814687363fe561763686575d929832ee3fa88d73ee12242f78d09",
+      "GET /v1/instances/{instanceId}/detail": "b215d562a09a5c7c69908435fa3be6b48041f1cf413cb781416ff5cb30050d21",
+      "POST /v1/projects/{projectId}/instance-migrations/preflight": "1e44de44b3c6531e7113b6fb2b4dab6017d608b182037fa93c3baddeca3afdad",
+      "GET /v1/instance-migrations/{migrationId}": "420f5f3de60d58e97971a5a7854ba38448353060de0d5a1676a75d4372313ae0",
+      "POST /v1/instance-migrations/{migrationId}/execute": "420f5f3de60d58e97971a5a7854ba38448353060de0d5a1676a75d4372313ae0",
+      "POST /v1/projects/{projectId}/assistant/suggestions": "d5944cbdc617c6b3cc9d7838809077de6cd84d84a79290d5ebf510b4d19d991a",
+      "GET /v1/assistant/suggestions/{suggestionId}": "c209d37f8b1da95a35c39b81da3cdf9615998f80904060f48635e6eb7654f188",
+      "POST /v1/assistant/suggestions/{suggestionId}/feedback": "95178a2c8252b3406de026977846264f2fa59f267f2bf5de9e990ee2dd54c5b9",
+      "DELETE /v1/assistant/feedback/{feedbackId}": "7e1d3300f2d1178a607b21e14f0ef365148e178d5d1ba723132ed38569cafa01",
+      "GET /v1/evaluation-sets": "53e3f91ffe72d34baaed125760db1e7d9021054c81dde9dcddf4719d8deb729e",
+      "POST /v1/evaluation-sets": "11ba6c76b31076d638a862881fe12f00436ede490a1977a768bf5328aa22979e",
+      "GET /v1/evaluation-sets/{setId}": "6c603f7fd904e33c26fc84117a1a9532dd9c43326f00c53b49ba1145ad3c9487",
+      "POST /v1/evaluation-sets/{setId}/runs": "a7ef8ebee40f1e2b41c49a4c499d76cd328b0a6bfbc3a0c19840cc57a0851bf2",
+      "GET /v1/evaluation-set-runs/{runId}": "bc137b8f69340fc8573ecf45b242acf36c4bf083ca9c2fb9034d25224058f9b8",
+      "POST /v1/auth/demo-sessions": "ce22be387b5216efcd5e06b4b55442a65de70a3d73f02d72bc437224944ba311",
+      "DELETE /v1/auth/demo-sessions/current": "c900e4892d3c1c7ac9ccb7ad4e8ce78def5890d1577987b9d3133a87eeb1f4fa",
+      "GET /v1/auth/demo-identities": "c7fbec99e6d3492b098d52d96f5e3023426e7f0b55cfba981c410d3750f7d3c2",
+      "GET /v1/auth/me": "775c8646491e839f5234d5702cde1d9390935c83c1411b26570ec6936988fc85",
+      "GET /v1/projects/{projectId}/projections": "eb36c173babc2b158f83d95879256f7c6fa68b0f14371d933e3f66b419aa9f0c",
+      "POST /v1/projects/{projectId}/projections/rebuild": "3a8eb76cc04f11410a6fa74c948f5f499ae0cb152b0bd670f25c04a2f7187a41",
+      "GET /v1/projects/{projectId}/tasks": "173f1f4f8c782c654abc9f4846adf967aff7d0b5c5af7e873dbcd89acb8b47ee",
+      "GET /v1/tasks/{taskId}": "cd55ca46db8151416c9a9b4bc496f6d881494c59a71dc71d3cfff66c5a8cd8b6",
+      "POST /v1/tasks/{taskId}/actions": "f8364fa9625d6183c135ecce759203cb161613759a1be015d314cc4ff0dcac94",
+      "GET /v1/instances/{instanceId}/tasks": "536826e76471fc088e67d12a535f1119afb2a64f06e098666a659d1006c86bac",
+      "GET /v1/instances/{instanceId}/timeline": "3c37b163c5079c6a40db6deae237e43fcaf64d0cbf4f18291d5051236bdb9cdf",
+      "POST /v1/instances/{instanceId}/withdraw": "48b511a227c56d88e4c522c817cd07cd62e4967b4f64b38a2279b746fea85785",
+      "POST /v1/instances/{instanceId}/cancel": "48b511a227c56d88e4c522c817cd07cd62e4967b4f64b38a2279b746fea85785",
+      "GET /v1/projects/{projectId}/notifications": "aa8e8fb992c4bea3ce4a4c605e3010946fadf6e9682ba00e14dd6b1b826766d1",
+      "POST /v1/notifications/{notificationId}/read": "846e67b149fbe129729d7ae1f2111d9b5ff49329f3a340cc625b69798096f0ea",
+      "GET /v1/projects/{projectId}/runtime-roles": "5d243a24a95f82830286403542aa9b06afd8f76162002da69ee86e93602a34d5",
+      "POST /v1/projects/{projectId}/runtime-roles": "e54771fdf1c09025099f4d81865acb9fe27011fc23a0051aa7adf38cdc8685f3",
+      "DELETE /v1/projects/{projectId}/runtime-roles": "27d7fa2a156573a2a31ef47a4936c60d9fbacb58fe84dbbbe516f5b1a2fbd4f3",
+      "POST /v1/projects/{projectId}/test-cases/generate": "bc8bc6825497ea3d0c3864f1259438b098aad9965c5dc6f28e58f9711df15664",
+      "POST /v1/change-sets/{changeSetId}/auto-fix": "81e75566a953049cb5308ca89c6c78f09a016e1a61307b43cb90dd34420baeb8",
+      "GET /v1/projects/{projectId}/agent-runs": "46879110c6307a24828e7b4b746965c3337db894f5e2f9504c486a179ebcf623",
+      "POST /v1/projects/{projectId}/agent-runs": "32da1361f4c949beb50279500677f3f317b6637de7746cf19a95b16d300c5de9",
+      "GET /v1/agent-runs/{runId}": "0a7b0d73b0682426ecf702a1ac5f5773ce54fcc7080b36da90c3f3188532a90d",
+      "POST /v1/agent-runs/{runId}/execute": "0a7b0d73b0682426ecf702a1ac5f5773ce54fcc7080b36da90c3f3188532a90d",
+      "POST /v1/agent-runs/{runId}/cancel": "0a7b0d73b0682426ecf702a1ac5f5773ce54fcc7080b36da90c3f3188532a90d",
+      "POST /v1/model-gateway/invoke": "8a7ba8839d27c2da386813b6da1b63cc42dcbdb9f0ab66e0ca9192927647583b",
+      "GET /v1/releases/{releaseId}/notes": "1f7d8029f4282f8a9a81f6eb6469f4823b8d9b6869fa5a42f5668030d9d67230",
+      "GET /v1/releases/{releaseId}/impact": "2aaebce37eec5add0e46ba4544353fa44e24010db6e702a6e55674dbb21aa0e4",
+      "GET /v1/releases/{releaseId}/rollback-impact": "96ca8fda7f269a66fcb16dae5b70937b81f013d65e3393065996108e294ed8f3",
+      "POST /v1/releases/{releaseId}/approval-requests": "d2323e668680b25130b14287136c878e452b4ad17eda5bd36579b3d7d44e0d96",
+      "GET /v1/releases/{releaseId}/approvals": "595f6ff1850dd43a82594ded01ef962cd55e376d9475e5d87462890e3c784f83",
+      "GET /v1/release-approvals/{approvalId}": "d23021e27276ab3ff15044e8d5920fec3fa794fa83d37715f7bc73744f0c91ca",
+      "POST /v1/release-approvals/{approvalId}/decide": "d5205da823a5940dbf4513c126a8d2f8d8effcc6617b362a614545d04873acae",
+      "POST /v1/projects/{projectId}/runtime-routing/decide": "318420c8e5f1419edfe51330b2edb620d54f2825c3e0e8cbf91236f31dfa2966",
+      "GET /v1/audit-events/export": "3321afd2bbfc072f7d8b383ea5c2231ef3b80f22eecc290ebb0b7421b0cb2cdc",
+      "GET /v1/audit-events/seals": "a2b1afbb5f2050634468cc8ad31b82a39a3cc05257b3be4a836e885c0ff80ad1",
+      "POST /v1/audit-events/seals/{sealId}/verify": "719fc3394487540d0ba35cf4d450bff9aec82c2b5932b44fc8f36a28b761c87a",
+      "GET /v1/projects/{projectId}/data-protection/classification": "0f3a007fad33fcb84de2be22b92601191981a4f609f0a47faed639a015f2612e",
+      "POST /v1/projects/{projectId}/data-protection/mask-preview": "ffbede1786db82ff8803e4a6b219bc3311645ea6e23965dbfddd2be4a9b3cdf9",
+      "GET /v1/projects/{projectId}/data-subject-requests": "75a8b1848e93610f4f997bea3e17a1078d678867ad61ad8a5b1b0fa77a832ff5",
+      "POST /v1/projects/{projectId}/data-subject-requests": "9aeff2044f6873a60e3fc14fd89b174acddb7583915da2fd9fb292cdd9951ae9",
+      "GET /v1/data-subject-requests/{requestId}": "a1c1834dbb13e132b95220a2483b91f2e825c7335f15b1323d576ff355ed7ec7",
+      "POST /v1/data-subject-requests/{requestId}/execute": "a1c1834dbb13e132b95220a2483b91f2e825c7335f15b1323d576ff355ed7ec7",
+      "POST /v1/data-protection/retention/purge": "962ffd382d088689eaf2d57c9db26a271f495140c9901b5f865414c1757d67a9",
+      "GET /v1/observability/overview": "c2d6675fc8266a17a5b58e19d280fadfe846935bfcf1b68892ed5f9f01a2ce5f",
+      "GET /v1/observability/alerts": "07adc5bacd3b9f4f0e68b4fb98efbb8f64daaf2c77af1cfdc4c026cda6bfc00c",
+      "GET /v1/projects/{projectId}/memories": "6acde3eacd828ab282c929688f39eae70b756e00dc91195793fbd13abbc563db",
+      "POST /v1/projects/{projectId}/memories": "52807535c3c4306f3c09dd37c5be62e94e8b641192a3a3cd315ec056043b4706",
+      "GET /v1/projects/{projectId}/memories/context": "24f02e9300a1e012d7f046bee294d2414e13bcda40373b17b4816a8e6da0c00e",
+      "GET /v1/project-memories/{memoryId}": "a65aaf75b3f41e92b9bc6c536e5309281ee9c93428b28faa172f1d0c883102a7",
+      "PUT /v1/project-memories/{memoryId}": "02c0a6bc1f0a21bf3370238319b78a2f738e8da1a24a2e377bdad460379f27ab",
+      "DELETE /v1/project-memories/{memoryId}": "25ecfd4987a961e46299de4269989cd2e8cf26103062573a578db9df232ce6d8",
+      "POST /v1/project-memories/{memoryId}/confirm": "a65aaf75b3f41e92b9bc6c536e5309281ee9c93428b28faa172f1d0c883102a7",
+      "POST /v1/project-memories/{memoryId}/expire": "a65aaf75b3f41e92b9bc6c536e5309281ee9c93428b28faa172f1d0c883102a7",
+      "GET /v1/projects/{projectId}/ai-budget": "d70e646bafb2418890285b09d21972f78c4feb9f91fc4755d647057a37d98322",
+      "PUT /v1/projects/{projectId}/ai-budget": "72374a66a605c6e0da819cebc4b8809cd8d0333b18577e24285118706b54bc1f",
+      "GET /v1/projects/{projectId}/ai-spend": "2ea3e4e48ae52aa268bd615e411913469ceb0697b56239cd6cf5b888dce28dad",
+      "POST /v1/projects/{projectId}/ai-budget/adjustments": "f0ca743af7b0e09bf1a27bcbf2c3b6bfe3ecda1a2d6ff3e13f9fb3defcf1a748"
+    },
+    "schemas": {
+      "Problem": {
+        "digest": "9bc5512805537e2717f74dfa422a8079a450e5de8cc35021cc7b9eaa7c824d9a",
+        "required": [
+          "code",
+          "detail",
+          "retryable",
+          "status",
+          "title",
+          "traceId"
+        ],
+        "properties": [
+          "code",
+          "detail",
+          "details",
+          "retryable",
+          "status",
+          "title",
+          "traceId",
+          "type"
+        ]
+      },
+      "Project": {
+        "digest": "5b3be1ab0db836d58a57f8e0969cfebe4a0cd0b59449fa04326b0e04d26d55aa",
+        "required": [
+          "draftRevision",
+          "id",
+          "name",
+          "status"
+        ],
+        "properties": [
+          "activeReleaseId",
+          "createdAt",
+          "description",
+          "draftRevision",
+          "id",
+          "name",
+          "status",
+          "updatedAt"
+        ]
+      },
+      "ProjectPage": {
+        "digest": "5fb9b17c3cb407f0d29cd9940c7bc868078cfd712702d374edc37880d173c62f",
+        "required": [
+          "items"
+        ],
+        "properties": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateProjectRequest": {
+        "digest": "59c488599b6549cfaeb095e35e659030e5f3668d7e5dc6bfaef6fefb52a94ba3",
+        "required": [
+          "name"
+        ],
+        "properties": [
+          "description",
+          "name"
+        ]
+      },
+      "Requirement": {
+        "digest": "20e67770f8e06185e7910f91634e518cf9930e13c4c89c5547b46b1bee4b748b",
+        "required": [
+          "id",
+          "projectId",
+          "sourceText",
+          "status"
+        ],
+        "properties": [
+          "createdAt",
+          "currentSpecVersion",
+          "id",
+          "projectId",
+          "sourceAttachments",
+          "sourceText",
+          "status"
+        ]
+      },
+      "RequirementPage": {
+        "digest": "4ed09289c39351c89ec3aa8e5541411bdb986fe51c3aaa8f4a97b830550288b9",
+        "required": [
+          "items"
+        ],
+        "properties": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateRequirementRequest": {
+        "digest": "4182bdfd7da10908e2d87d8505419686d4152463fbee7dcc8bf74a77261bca86",
+        "required": [
+          "sourceText"
+        ],
+        "properties": [
+          "sourceAttachments",
+          "sourceText"
+        ]
+      },
+      "ArtifactSummary": {
+        "digest": "b81aa431e63a2a50b6a6e66a185af45208bdf2673fa3b1bd21c4a6d20083949c",
+        "required": [
+          "artifactKey",
+          "id",
+          "kind"
+        ],
+        "properties": [
+          "artifactKey",
+          "digest",
+          "id",
+          "kind",
+          "revisionNo",
+          "updatedAt"
+        ]
+      },
+      "ArtifactSummaryPage": {
+        "digest": "638969d5a1c0d8295f2e36f20e28fc411256f18acb74d42089594b44691aa402",
+        "required": [
+          "items"
+        ],
+        "properties": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ArtifactDetail": {
+        "digest": "18e22c2ebde332b5395ea901736e777bccf70b7f71b2e36c6d0d186c2439787b",
+        "required": [
+          "artifactKey",
+          "content",
+          "digest",
+          "id",
+          "kind",
+          "projectId",
+          "revisionId",
+          "revisionNo"
+        ],
+        "properties": [
+          "artifactKey",
+          "content",
+          "createdAt",
+          "digest",
+          "id",
+          "kind",
+          "projectId",
+          "revisionId",
+          "revisionNo"
+        ]
+      },
+      "AtomicGroup": {
+        "digest": "8761e7a93e40966c9a8c2af9fed6ce5f5a225b96c49750cca3d642ed98fe7967",
+        "required": [
+          "groupNo",
+          "id",
+          "riskLevel",
+          "state"
+        ],
+        "properties": [
+          "groupNo",
+          "id",
+          "reason",
+          "riskLevel",
+          "state"
+        ]
+      },
+      "Operation": {
+        "digest": "e595849c353d11d891467815807806397acdfc3ee2a8a531dc81a0109e9d6c2e",
+        "required": [
+          "artifactId",
+          "groupId",
+          "id",
+          "op",
+          "path",
+          "seq",
+          "state"
+        ],
+        "properties": [
+          "artifactId",
+          "createdAt",
+          "groupId",
+          "id",
+          "op",
+          "path",
+          "preconditions",
+          "seq",
+          "state",
+          "value"
+        ]
+      },
+      "ValidationRun": {
+        "digest": "e2ea1fd3439ea7a10629606077dd31efd7be9c5adcc5db630afda15491d2e725",
+        "required": [
+          "candidateDigest",
+          "id",
+          "status"
+        ],
+        "properties": [
+          "candidateDigest",
+          "createdAt",
+          "findings",
+          "gates",
+          "id",
+          "status"
+        ]
+      },
+      "ValidationFinding": {
+        "digest": "09c414326cf4c8bb751606a4f381dccc67f3de577ba4200fd0fa7c362babeb80",
+        "required": [
+          "code",
+          "gate",
+          "id",
+          "message",
+          "severity"
+        ],
+        "properties": [
+          "code",
+          "details",
+          "gate",
+          "id",
+          "message",
+          "path",
+          "severity"
+        ]
+      },
+      "ChangeSetDetail": {
+        "digest": "b407645ce05915921162ea0ada8ec630271e46afe74497fcdaba2e7704bd8973",
+        "required": [
+          "atomicGroups",
+          "baseRevision",
+          "id",
+          "intent",
+          "operations",
+          "origin",
+          "projectDraftRevision",
+          "projectId",
+          "reviewMode",
+          "status"
+        ],
+        "properties": [
+          "atomicGroups",
+          "baseRevision",
+          "candidateDigest",
+          "id",
+          "intent",
+          "latestValidation",
+          "operations",
+          "origin",
+          "projectDraftRevision",
+          "projectId",
+          "reviewMode",
+          "status",
+          "title"
+        ]
+      },
+      "ChangeSetPage": {
+        "digest": "5c50aa76d4b7c648d6fcbd68e28ce0864bbbd6cd7ed4664d2e7181ac256e6d75",
+        "required": [
+          "items"
+        ],
+        "properties": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CreateChangeSetRequest": {
+        "digest": "ce3af2891108df92af81eef93f835a1db2f3c847b347534b12f21c109e011de6",
+        "required": [
+          "baseRevision",
+          "intent",
+          "operations"
+        ],
+        "properties": [
+          "baseRevision",
+          "intent",
+          "operations"
+        ]
+      },
+      "NewOperation": {
+        "digest": "56943e04aff4ad926091b47c9af88c1d281c7e7f2bc1f5ec85bab7805fd09ac1",
+        "required": [
+          "artifactId",
+          "op",
+          "path"
+        ],
+        "properties": [
+          "artifactId",
+          "op",
+          "path",
+          "preconditions",
+          "value"
+        ]
+      },
+      "RejectChangeSetRequest": {
+        "digest": "5608c71f301b1c3af8f07523e93c6dd3b9953ff9b1b9537f894311a6ee6e6e98",
+        "required": [],
+        "properties": [
+          "reason"
+        ]
+      },
+      "ApplyRequest": {
+        "digest": "ab1c499057fd780ea9843f94b35a9f0efcd7f440ace2773c83cac87aa2f81076",
+        "required": [
+          "baseRevision",
+          "groupDecisions"
+        ],
+        "properties": [
+          "baseRevision",
+          "groupDecisions"
+        ]
+      },
+      "ApplyResult": {
+        "digest": "c39e3be941b7eb719135c2cc34c239bf0e71953236e30aa84ec8805f6bf53169",
+        "required": [
+          "appliedGroups",
+          "artifacts",
+          "rejectedGroups",
+          "revision"
+        ],
+        "properties": [
+          "appliedGroups",
+          "artifacts",
+          "rejectedGroups",
+          "revision"
+        ]
+      },
+      "FormEvaluationRequest": {
+        "digest": "7d489ed699378bbf615af09cb40241d8cee92d229b14e7c085890657d2b70709",
+        "required": [],
+        "properties": [
+          "actor",
+          "processVariables",
+          "values"
+        ]
+      },
+      "FormEvaluationResult": {
+        "digest": "961e8a29e60c4562f607c907cabab933424eccdff44b7e45ff3189c811e689c1",
+        "required": [
+          "fields",
+          "valid"
+        ],
+        "properties": [
+          "fields",
+          "valid"
+        ]
+      },
+      "RuleEvaluationRequest": {
+        "digest": "149f1fbd87416d9868c215fed61091cca6474583367086e7a139f48b41050a79",
+        "required": [],
+        "properties": [
+          "inputs"
+        ]
+      },
+      "RuleEvaluationResult": {
+        "digest": "9db096fd05af5568b22e352d4b48bc4488e8dc789371128e0b9d2aae72096263",
+        "required": [
+          "conflict",
+          "hitPolicy",
+          "matchedRowIds",
+          "outcomes"
+        ],
+        "properties": [
+          "conflict",
+          "hitPolicy",
+          "matchedRowIds",
+          "outcomes"
+        ]
+      },
+      "ProcessGraphValidationResult": {
+        "digest": "bd3b3b93d49f8aa7cece1acbc7c824e68fc6d0c36a323e5a7e9926a0516e969f",
+        "required": [
+          "findings",
+          "valid"
+        ],
+        "properties": [
+          "findings",
+          "valid"
+        ]
+      },
+      "PermissionCheckRequest": {
+        "digest": "f0fd838b4c555dc61346df0dcd108aef632ac873abec8b53ea20488258828f81",
+        "required": [
+          "action",
+          "resourceId",
+          "resourceKind",
+          "roleIds"
+        ],
+        "properties": [
+          "action",
+          "actorId",
+          "departmentId",
+          "record",
+          "resourceId",
+          "resourceKind",
+          "roleIds"
+        ]
+      },
+      "PermissionEvaluationResult": {
+        "digest": "60673984a26a629b68eb76424ea23ae82adfcae69f2a1497af6a52f69ee9a6b4",
+        "required": [
+          "allowed",
+          "fieldAccess",
+          "fieldMask",
+          "matchedGrantIds"
+        ],
+        "properties": [
+          "allowed",
+          "fieldAccess",
+          "fieldMask",
+          "matchedGrantIds"
+        ]
+      },
+      "RoleView": {
+        "digest": "af2da34127a8682d3bf7ea20e1a6c93ff4c484041d4115c199f2d06e799e0def",
+        "required": [
+          "actions",
+          "assignableScopes",
+          "code",
+          "description",
+          "label"
+        ],
+        "properties": [
+          "actions",
+          "assignableScopes",
+          "code",
+          "description",
+          "label"
+        ]
+      },
+      "RoleAssignmentView": {
+        "digest": "664c8690708c5fbbb03346ce0d457eb531ab944cee0254b53c601c408ad7cc14",
+        "required": [
+          "grantedBy",
+          "roleCode",
+          "roleLabel",
+          "userId"
+        ],
+        "properties": [
+          "grantedAt",
+          "grantedBy",
+          "projectId",
+          "roleCode",
+          "roleLabel",
+          "userId"
+        ]
+      },
+      "RoleAssignmentRequest": {
+        "digest": "317e722d7e5969e44375ca27363b485446d5b3d8b5420c55dd3cfef29aa1b057",
+        "required": [
+          "roleCode",
+          "userId"
+        ],
+        "properties": [
+          "projectId",
+          "roleCode",
+          "userId"
+        ]
+      },
+      "EffectiveAccessView": {
+        "digest": "968a4377f14cc37c82104dec46ea412d4147c8ea728f6af83f6a077d9a684393",
+        "required": [
+          "actions",
+          "roles",
+          "userId"
+        ],
+        "properties": [
+          "actions",
+          "projectId",
+          "roles",
+          "userId"
+        ]
+      },
+      "AccessEvaluationRequest": {
+        "digest": "d17293a84fd83348443da3ee0e9588b187b6ab4ab31ac31c046632e3c37b28c7",
+        "required": [
+          "action",
+          "userId"
+        ],
+        "properties": [
+          "action",
+          "projectId",
+          "submittedBy",
+          "userId"
+        ]
+      },
+      "AccessDecision": {
+        "digest": "ab7d502b0a264eadcdff8db13d373dcf8c946f25c5aa98e47f9ae3f1cdb99fcb",
+        "required": [
+          "allowed",
+          "matchedRoles",
+          "message",
+          "reason"
+        ],
+        "properties": [
+          "allowed",
+          "matchedRoles",
+          "message",
+          "reason"
+        ]
+      },
+      "Clarification": {
+        "digest": "02476e834f768212312a27a5d7fb25a9cefada497c4845dd648dbc89e3222901",
+        "required": [
+          "id",
+          "impactScore",
+          "options",
+          "question",
+          "requirementId",
+          "roundNo",
+          "status"
+        ],
+        "properties": [
+          "answer",
+          "answeredAt",
+          "answeredBy",
+          "assumption",
+          "code",
+          "createdAt",
+          "id",
+          "impactScore",
+          "options",
+          "question",
+          "reason",
+          "requirementId",
+          "roundNo",
+          "status"
+        ]
+      },
+      "RequirementAnalysisView": {
+        "digest": "a3d599c206097e0013f3243f8106d2ca9deac0a40c5434ac530c8e67b7082c64",
+        "required": [
+          "clarifications",
+          "forms",
+          "goal",
+          "processes",
+          "requirementId",
+          "roles",
+          "rules"
+        ],
+        "properties": [
+          "attachmentCount",
+          "clarifications",
+          "forms",
+          "generatedAt",
+          "goal",
+          "processes",
+          "requirementId",
+          "roles",
+          "rules"
+        ]
+      },
+      "ClarificationResponseRequest": {
+        "digest": "f31f60713309d97d4a2a55d7cd8d16586819a810e4cbdf9a00da7436779af7c7",
+        "required": [
+          "mode"
+        ],
+        "properties": [
+          "answer",
+          "assumption",
+          "mode"
+        ]
+      },
+      "AppSpec": {
+        "digest": "a6dab46939ba90c5c47973b15be131273c3188185184221353d638eef08d0603",
+        "required": [
+          "content",
+          "digest",
+          "id",
+          "projectId",
+          "requirementId",
+          "status",
+          "versionNo"
+        ],
+        "properties": [
+          "confirmedAt",
+          "confirmedBy",
+          "content",
+          "createdAt",
+          "createdBy",
+          "digest",
+          "id",
+          "projectId",
+          "requirementId",
+          "status",
+          "supersededByVersionNo",
+          "versionNo"
+        ]
+      },
+      "UpdateAppSpecRequest": {
+        "digest": "ad366a6c68b2651fc3ac2979573c24354d4416a4e244921596bb9839fb9982ba",
+        "required": [
+          "content"
+        ],
+        "properties": [
+          "content"
+        ]
+      },
+      "RequirementAttachment": {
+        "digest": "fdc24ba727eea1ec59737a684fcc06e89438999ee233ca41b5ce82704775de06",
+        "required": [
+          "contentType",
+          "fileName",
+          "id",
+          "parseStatus",
+          "requirementId",
+          "segments",
+          "sha256",
+          "sizeBytes"
+        ],
+        "properties": [
+          "contentType",
+          "createdAt",
+          "fileName",
+          "id",
+          "parseError",
+          "parseStatus",
+          "requirementId",
+          "segments",
+          "sha256",
+          "sizeBytes"
+        ]
+      },
+      "GenerationTask": {
+        "digest": "29a821e97d118a2a3e300620f6b68e3b840a453f1627907e849232eeeb32940c",
+        "required": [
+          "artifactKind",
+          "dependsOn",
+          "expectedArtifactKey",
+          "id",
+          "inputRefs",
+          "planId",
+          "status",
+          "taskKey",
+          "taskNo"
+        ],
+        "properties": [
+          "artifactId",
+          "artifactKind",
+          "dependsOn",
+          "expectedArtifactKey",
+          "finishedAt",
+          "id",
+          "inputRefs",
+          "message",
+          "planId",
+          "revisionId",
+          "startedAt",
+          "status",
+          "taskKey",
+          "taskNo"
+        ]
+      },
+      "GenerationPlan": {
+        "digest": "83368f58f103427ca68cfa6b27f1ce2552bb26c5181db7b40325499b9e689390",
+        "required": [
+          "appSpecId",
+          "appSpecVersionNo",
+          "id",
+          "projectId",
+          "status",
+          "tasks"
+        ],
+        "properties": [
+          "appSpecId",
+          "appSpecVersionNo",
+          "createdAt",
+          "createdBy",
+          "id",
+          "projectId",
+          "status",
+          "tasks",
+          "updatedAt"
+        ]
+      },
+      "CoverageEvidence": {
+        "digest": "34dd4fd3c83dde106281191e86f7e712e9453207b64fe1b3506a28d63553ea36",
+        "required": [],
+        "properties": [
+          "artifactKey",
+          "artifactKind",
+          "basis",
+          "pointer"
+        ]
+      },
+      "RequirementCoverage": {
+        "digest": "4c26888c6aa8d954e8c61ac7d26c3b6cc733659716b6c21f95f9b67f2c35dfe3",
+        "required": [],
+        "properties": [
+          "evidence",
+          "priority",
+          "requirementRef",
+          "statement",
+          "status"
+        ]
+      },
+      "CoverageView": {
+        "digest": "f326f767d82bab0e27338d5c945c05de9f12f4900721e48005c61f4630215244",
+        "required": [
+          "appSpecId",
+          "appSpecVersionNo",
+          "assumptionOnly",
+          "covered",
+          "planId",
+          "requirements",
+          "total",
+          "uncovered"
+        ],
+        "properties": [
+          "appSpecId",
+          "appSpecVersionNo",
+          "assumptionOnly",
+          "covered",
+          "planId",
+          "requirements",
+          "total",
+          "uncovered"
+        ]
+      },
+      "FormDesignValidationResult": {
+        "digest": "796111330a7ce9991c7afe8aaf42c5beda52d8ec1ceb927ae2d0d7118e48343b",
+        "required": [
+          "findings",
+          "valid"
+        ],
+        "properties": [
+          "findings",
+          "valid"
+        ]
+      },
+      "IRDocument": {
+        "digest": "1d972e63fdbd65a26a7bed5d0604b54507ce0898266bee1b3d7dfe2ac48da0e5",
+        "required": [
+          "apiVersion",
+          "kind",
+          "spec"
+        ],
+        "properties": [
+          "apiVersion",
+          "appSpecRef",
+          "kind",
+          "provenance",
+          "spec"
+        ]
+      },
+      "SemanticDiffView": {
+        "digest": "2c9f87cdd3213e0f70678301d60adab912c3a616f4b326fe91a4c9bbdf7370c7",
+        "required": [
+          "artifacts",
+          "baseRevision",
+          "changeSetId",
+          "projectId"
+        ],
+        "properties": [
+          "artifacts",
+          "baseRevision",
+          "changeSetId",
+          "projectId"
+        ]
+      },
+      "SemanticDiffArtifact": {
+        "digest": "c84f99c8ae996deae8a5fb9378c78e1a19f19bba566c76f86a529393e510325b",
+        "required": [],
+        "properties": [
+          "afterDigest",
+          "artifactId",
+          "artifactKey",
+          "beforeDigest",
+          "changes",
+          "kind",
+          "summary"
+        ]
+      },
+      "SemanticDiffChange": {
+        "digest": "efa56ff533d7a70e90c21a5c0419223d55092db75e5d9612cbcda1de9584a570",
+        "required": [],
+        "properties": [
+          "after",
+          "before",
+          "changeType",
+          "changedFields",
+          "entityId",
+          "entityType",
+          "label",
+          "path"
+        ]
+      },
+      "EngineCapability": {
+        "digest": "25ad4e8d8b82d364bcd9008cdcf4575ad6b381a7652545fbfe78def6949b2b38",
+        "required": [],
+        "properties": [
+          "artifactKind",
+          "engine",
+          "engineVersion",
+          "label",
+          "operations"
+        ]
+      },
+      "EngineFinding": {
+        "digest": "2af05c375718ef1eae667b0b08002e5c1c6fd221f17002753a9fc8790ca36a2c",
+        "required": [],
+        "properties": [
+          "code",
+          "gate",
+          "message",
+          "path"
+        ]
+      },
+      "EngineValidationResult": {
+        "digest": "e6d6dbbb7e07a4bf1cdce078f429dd626c7b82059fbb1b79a4332f1b51eb042d",
+        "required": [],
+        "properties": [
+          "engine",
+          "engineVersion",
+          "findings",
+          "sourceDigest",
+          "traceId",
+          "valid"
+        ]
+      },
+      "EngineCompileResult": {
+        "digest": "007db517a681f6c9b3c2da82531339d4a7d1ae9d310580937bba4a1f364e3a7a",
+        "required": [],
+        "properties": [
+          "bundle",
+          "bundleDigest",
+          "engine",
+          "engineVersion",
+          "sourceDigest",
+          "traceId"
+        ]
+      },
+      "EngineSimulationRequest": {
+        "digest": "6d39417e0dc2d33b0ceb41f301fa665192ff5685706ce26f3510196c7adf0e90",
+        "required": [
+          "artifactId"
+        ],
+        "properties": [
+          "artifactId",
+          "input"
+        ]
+      },
+      "EngineSimulationResult": {
+        "digest": "887e9174605561862f48c8437deb80caf7be52f0ec34880ed2dfce6a88902886",
+        "required": [],
+        "properties": [
+          "artifactDigest",
+          "artifactId",
+          "dryRun",
+          "engine",
+          "result",
+          "traceId"
+        ]
+      },
+      "AuditEventView": {
+        "digest": "c928e58bc32625f23879cfb498aa42e660eb0c7a4efca1a57b1be3367f8ec6b7",
+        "required": [],
+        "properties": [
+          "action",
+          "actorId",
+          "actorType",
+          "agentRunId",
+          "detail",
+          "id",
+          "objectId",
+          "objectType",
+          "objectVersion",
+          "occurredAt",
+          "projectId",
+          "traceId"
+        ]
+      },
+      "AgentScopeCreateRequest": {
+        "digest": "e060f62d0788081ca44135a0c0adf50d834f1e2db89ff0ea4ba574e6d412c717",
+        "required": [
+          "agentRole",
+          "capabilities",
+          "projectId",
+          "taskId"
+        ],
+        "properties": [
+          "agentRole",
+          "capabilities",
+          "projectId",
+          "taskId",
+          "ttlSeconds",
+          "userId"
+        ]
+      },
+      "AgentScopeView": {
+        "digest": "7848e327848a8b2c99c7b9e20a602ea506f0da941df785b4e44e9cea10ac450f",
+        "required": [],
+        "properties": [
+          "agentRole",
+          "capabilities",
+          "createdAt",
+          "expiresAt",
+          "id",
+          "projectId",
+          "revokedAt",
+          "status",
+          "taskId",
+          "userId"
+        ]
+      },
+      "AgentScopeAuthorizeRequest": {
+        "digest": "db3d82e1350a519a193d60f7adeb930673aa42dad26f07150e598be708308cc6",
+        "required": [
+          "action"
+        ],
+        "properties": [
+          "action"
+        ]
+      },
+      "AgentScopeDecision": {
+        "digest": "519ab6c3ca571d834629c4c774f151ea8071a0cd6f75c2744ee90c5f6d2994da",
+        "required": [],
+        "properties": [
+          "action",
+          "allowed",
+          "effectiveCapabilities",
+          "reason",
+          "scopeId",
+          "traceId"
+        ]
+      },
+      "ModelGatewayPolicy": {
+        "digest": "c7db82dfe2bebff4ecf495a4b2d2c1bfe24e33392c3fc8a7736ce1d81be5fb19",
+        "required": [
+          "policyVersion",
+          "providers",
+          "redaction",
+          "routes"
+        ],
+        "properties": [
+          "policyVersion",
+          "providers",
+          "redaction",
+          "routes"
+        ]
+      },
+      "ModelGatewayPreviewRequest": {
+        "digest": "0cbad9ba4160c2da01ea061b21d9bf2ba35b063ad0478dc4243b5c0937c8e8e5",
+        "required": [
+          "dataClassification",
+          "input",
+          "purpose"
+        ],
+        "properties": [
+          "dataClassification",
+          "input",
+          "purpose",
+          "unavailableProviders"
+        ]
+      },
+      "ModelGatewayPreview": {
+        "digest": "6da755a6ff0c317209409778f5449067893532781f48a227b7facc5fc3769b65",
+        "required": [],
+        "properties": [
+          "attempts",
+          "dataClassification",
+          "endpoint",
+          "fallbackUsed",
+          "manualOnly",
+          "maskedInput",
+          "policyVersion",
+          "providerId",
+          "providerKind",
+          "purpose",
+          "reason",
+          "redacted",
+          "traceId"
+        ]
+      },
+      "EvaluationBaselineView": {
+        "digest": "3524a649b383265b0d597b2bf4a379ce28176ce80da6ea9cb7ad29c2a6beab4a",
+        "required": [],
+        "properties": [
+          "categories",
+          "criticalCases",
+          "datasetDigest",
+          "datasetKey",
+          "evaluatorVersion",
+          "safetyCases",
+          "samples",
+          "total",
+          "version"
+        ]
+      },
+      "EvaluationRunRequest": {
+        "digest": "84d4cdc7f200d8e39309937f6ba93e04dd952fcc8e726597533f26e0618922e5",
+        "required": [
+          "outputs"
+        ],
+        "properties": [
+          "modelVersion",
+          "outputs"
+        ]
+      },
+      "EvaluationRunView": {
+        "digest": "b064dc9d85c734ae0ed3e6483dad738d9adfb66c2d00092c66ca6d06ace412d7",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "criticalFailed",
+          "datasetDigest",
+          "datasetKey",
+          "evaluatorVersion",
+          "gatePassed",
+          "id",
+          "modelVersion",
+          "passed",
+          "results",
+          "safetyFailed",
+          "score",
+          "total",
+          "traceId"
+        ]
+      },
+      "ReferenceAppImportRequest": {
+        "digest": "8aa4d70055dcdfd9d5f62d06bb8b18fdaf0b7c5706daa0dc497ce86b4f533d12",
+        "required": [
+          "appName",
+          "documents"
+        ],
+        "properties": [
+          "appName",
+          "documents"
+        ]
+      },
+      "ReferenceAppImportResult": {
+        "digest": "e62358bfecf3c7af8f66dd2d188e520ff79bb5ae7f92a6c7b611928712dc7eba",
+        "required": [],
+        "properties": [
+          "appName",
+          "artifacts",
+          "projectId"
+        ]
+      },
+      "ReleaseView": {
+        "digest": "99fe3cb4ceeeacc33060cb82d02a0a6847eb7a7686c49fe9471660b6cda8113c",
+        "required": [],
+        "properties": [
+          "approvedAt",
+          "approvedBy",
+          "bundleDigest",
+          "createdAt",
+          "deployments",
+          "id",
+          "manifest",
+          "projectId",
+          "requestedBy",
+          "status",
+          "versionNo"
+        ]
+      },
+      "DeploymentView": {
+        "digest": "d77a9c1931e1deff58e7d6a1abc1c3601270ef4403517d6e322776c47207d445",
+        "required": [],
+        "properties": [
+          "environment",
+          "finishedAt",
+          "id",
+          "releaseId",
+          "startedAt",
+          "status",
+          "trafficPercent"
+        ]
+      },
+      "PromoteReleaseRequest": {
+        "digest": "28880ff32f2b29ceb2680b3ca60a11547be951eafc426b9d6429481ca42be041",
+        "required": [
+          "environment"
+        ],
+        "properties": [
+          "approvalId",
+          "approvedBy",
+          "environment",
+          "note",
+          "trafficPercent"
+        ]
+      },
+      "RollbackReleaseRequest": {
+        "digest": "a94b1699f5044ddeb2cafc1cdc5ef154328641aa73e9ae7841829c887696eae7",
+        "required": [
+          "approvedBy"
+        ],
+        "properties": [
+          "approvedBy",
+          "note"
+        ]
+      },
+      "TestSimulationResponse": {
+        "digest": "9847306e3ce5d43c0767b21e4a0b77258b3a61f32743afc5edef24c322507ca6",
+        "required": [
+          "artifactId",
+          "result",
+          "revisionId",
+          "runId"
+        ],
+        "properties": [
+          "artifactId",
+          "result",
+          "revisionId",
+          "runId",
+          "traceId"
+        ]
+      },
+      "SimulationResult": {
+        "digest": "599fc08df4d10c795546d9e4f1f957ddaa3f2a18ff0fc0cefd71e5085cc9d4f3",
+        "required": [
+          "dryRun",
+          "findings",
+          "irDigest",
+          "runId",
+          "status",
+          "steps",
+          "tasks",
+          "testCaseDigest",
+          "testCaseId",
+          "variables"
+        ],
+        "properties": [
+          "clockEnd",
+          "clockStart",
+          "completed",
+          "dryRun",
+          "finalNode",
+          "findings",
+          "irDigest",
+          "runId",
+          "status",
+          "steps",
+          "tasks",
+          "testCaseDigest",
+          "testCaseId",
+          "variables"
+        ]
+      },
+      "RuleDesignFinding": {
+        "digest": "8b499fac0f14bd901b11efcfad0509df3001449ad6e614e7d30dc30b46e227e0",
+        "required": [],
+        "properties": [
+          "code",
+          "gate",
+          "message",
+          "path",
+          "severity"
+        ]
+      },
+      "RuleDesignResult": {
+        "digest": "43596ba4e84a0fddd52dd4d5ef9554a23dadfe345a0b539557cc27215c2a413c",
+        "required": [],
+        "properties": [
+          "findings",
+          "valid"
+        ]
+      },
+      "RuleEvaluationPreviewResponse": {
+        "digest": "90f772ae7463f92e890f6e33197acbca38f779fb4e0b6c31509f256926886747",
+        "required": [],
+        "properties": [
+          "design",
+          "error",
+          "evaluation",
+          "valid"
+        ]
+      },
+      "ArtifactHistoryView": {
+        "digest": "e7d14d20d9492b9020eaa2f88ca7d6d6fc1a6540830a0836d25c22f85944c559",
+        "required": [],
+        "properties": [
+          "artifactId",
+          "artifactKey",
+          "currentRevisionNo",
+          "kind",
+          "revisions"
+        ]
+      },
+      "ElementLockCreateRequest": {
+        "digest": "47b99e58ddbf4025c37a3bbc06e4bf6eb115c2fb20096f785888cb2d0bd88c94",
+        "required": [
+          "artifactId"
+        ],
+        "properties": [
+          "artifactId",
+          "path",
+          "reason"
+        ]
+      },
+      "ElementLockView": {
+        "digest": "ed02b825750a9fef8cbd9fa1cfe16f166e1bd29350d2ad3b3ad230a6b1f8d8a8",
+        "required": [],
+        "properties": [
+          "artifactId",
+          "elementPath",
+          "id",
+          "lockedAt",
+          "lockedBy",
+          "projectId",
+          "reason",
+          "releasedAt",
+          "releasedBy",
+          "status"
+        ]
+      },
+      "LocalSuggestionCreateRequest": {
+        "digest": "7e83ed2307db86b76fb1a4917d05e0bf23c065c5e5f73dd1c8dc0928c27b1430",
+        "required": [
+          "instruction",
+          "selectionPath"
+        ],
+        "properties": [
+          "instruction",
+          "selectionPath"
+        ]
+      },
+      "LocalSuggestionOperation": {
+        "digest": "4874b26fe66314912a98649ba65dd85b2c7b140af5b2ac0a3a53d2150d41e2fb",
+        "required": [],
+        "properties": [
+          "op",
+          "path",
+          "value"
+        ]
+      },
+      "LocalSuggestionView": {
+        "digest": "6142890e0549b32394a29e2f032b56a5d819f9d405dc2bdfe056729bd1dea987",
+        "required": [],
+        "properties": [
+          "after",
+          "artifactId",
+          "baseDigest",
+          "before",
+          "changeSetId",
+          "createdAt",
+          "currentDigest",
+          "id",
+          "impact",
+          "instruction",
+          "operations",
+          "projectId",
+          "rationale",
+          "risk",
+          "selectionPath",
+          "status",
+          "title"
+        ]
+      },
+      "LocalSuggestionAcceptResult": {
+        "digest": "f05073af12beffab3f0c0dd03386a83162d1882f3f828ab2d06ab86d02afbda7",
+        "required": [],
+        "properties": [
+          "changeSet",
+          "suggestion"
+        ]
+      },
+      "ReleasePreflightView": {
+        "digest": "c4042f19d907f638dde4210023e1e63810cb79bc93931cc4057ee66589830db7",
+        "required": [],
+        "properties": [
+          "checks",
+          "createdAt",
+          "id",
+          "releaseId",
+          "status"
+        ]
+      },
+      "TrafficRequest": {
+        "digest": "5c37ae6bc7102f6ee82010b43023643eb4639d943fe864ad3ed7561aad519321",
+        "required": [
+          "trafficPercent"
+        ],
+        "properties": [
+          "note",
+          "trafficPercent"
+        ]
+      },
+      "PauseRequest": {
+        "digest": "7d85b751c4997dc59a315b4744f67eb3fb57e6fa6a4e00919fed201f6d325dfe",
+        "required": [],
+        "properties": [
+          "reason"
+        ]
+      },
+      "HealthRequest": {
+        "digest": "4d61022b1ca2c78a307f12cc0e134430cfa077fb4ba4b1c54d36f3b52a6744ae",
+        "required": [],
+        "properties": [
+          "blockingEvents",
+          "blockingThreshold",
+          "errorRate",
+          "threshold"
+        ]
+      },
+      "ProcessInstanceCreateRequest": {
+        "digest": "d6f20491e7d0189f8b7a5f2b2256a8d4f26ce639ef5327650676b4eb7cbccd62",
+        "required": [
+          "processKey"
+        ],
+        "properties": [
+          "currentNodeId",
+          "data",
+          "definitionSource",
+          "processKey",
+          "releaseId",
+          "routingKey",
+          "variables"
+        ]
+      },
+      "ProcessInstanceView": {
+        "digest": "dbdbabd62580c3ade610fc4a85575f9dcf7010be7e49f2dea7fa615d6b8692fe",
+        "required": [],
+        "properties": [
+          "currentNodeId",
+          "data",
+          "finishedAt",
+          "id",
+          "initiatorId",
+          "processKey",
+          "projectId",
+          "releaseId",
+          "releaseVersion",
+          "startedAt",
+          "status",
+          "updatedAt",
+          "variables"
+        ]
+      },
+      "ProcessInstanceFormView": {
+        "digest": "1336fd10eae172da72caa828ee083aa416ca0166f4d6c3198d58055286a745e8",
+        "required": [
+          "formRef",
+          "title"
+        ],
+        "properties": [
+          "form",
+          "formRef",
+          "title"
+        ]
+      },
+      "ProcessInstanceDetailView": {
+        "digest": "c164eb81f63ccdedc4d4ee0de756e2c983c8c300336ca0113870b03cea9327a5",
+        "required": [
+          "canWithdraw",
+          "instance",
+          "processName"
+        ],
+        "properties": [
+          "canWithdraw",
+          "forms",
+          "instance",
+          "process",
+          "processName",
+          "tasks",
+          "timeline"
+        ]
+      },
+      "StartableProcessView": {
+        "digest": "e181ef45a2c502e0e47c5b99413fc6dbd8ca563def3907d43c5f4b8d80ad122b",
+        "required": [
+          "name",
+          "processKey"
+        ],
+        "properties": [
+          "assigneeKind",
+          "assigneeRoleId",
+          "firstTaskNodeId",
+          "firstTaskTitle",
+          "form",
+          "formRef",
+          "name",
+          "processKey",
+          "releaseId",
+          "releaseVersion",
+          "startNodeId"
+        ]
+      },
+      "RuntimeViewColumn": {
+        "digest": "6be57b7a0d7fd0a3b2c6a9babcb64fa3cf846b71bd520a9f7c5cd506ce0b534d",
+        "required": [
+          "fieldRef",
+          "format",
+          "label",
+          "sortable"
+        ],
+        "properties": [
+          "fieldRef",
+          "format",
+          "label",
+          "sortable"
+        ]
+      },
+      "RuntimeViewFilter": {
+        "digest": "6d77a332344c005a29675f2786be4bb6cb0d186e8fbc7ef9588b9a973d8fafed",
+        "required": [
+          "control",
+          "fieldRef",
+          "id",
+          "label",
+          "options"
+        ],
+        "properties": [
+          "control",
+          "fieldRef",
+          "id",
+          "label",
+          "options"
+        ]
+      },
+      "RuntimeViewAction": {
+        "digest": "aa6408a900a2ddf8d6be273f2980c23d33431a3f4e08fbd52207d3b770ad105e",
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "properties": [
+          "id",
+          "kind",
+          "label"
+        ]
+      },
+      "RuntimeViewRow": {
+        "digest": "ee4560e90664139f2e7889fb753768594c174bd61fd20252e231e6094fbb288e",
+        "required": [
+          "canWithdraw",
+          "instanceId",
+          "maskedFields",
+          "processKey",
+          "processName",
+          "startedAt",
+          "status",
+          "values"
+        ],
+        "properties": [
+          "canWithdraw",
+          "currentNodeId",
+          "instanceId",
+          "maskedFields",
+          "processKey",
+          "processName",
+          "startedAt",
+          "status",
+          "values"
+        ]
+      },
+      "MyApplicationsView": {
+        "digest": "d919fe34f732586304eafde928f8eb2c6c7866b32d1f08fd3f0cea30a3d7d561",
+        "required": [
+          "columns",
+          "filters",
+          "hiddenFields",
+          "page",
+          "pageSize",
+          "rowActions",
+          "rows",
+          "total",
+          "totalPages",
+          "viewArtifactKey",
+          "viewKind",
+          "viewTitle"
+        ],
+        "properties": [
+          "columns",
+          "filters",
+          "hiddenFields",
+          "page",
+          "pageSize",
+          "roleId",
+          "rowActions",
+          "rows",
+          "sortDirection",
+          "sortFieldRef",
+          "total",
+          "totalPages",
+          "viewArtifactKey",
+          "viewKind",
+          "viewTitle"
+        ]
+      },
+      "OpenTaskRow": {
+        "digest": "fbd47eac412e093782e5eda22a08b6d2e9a8b705e3e8db9ff9e72917e121593b",
+        "required": [
+          "assigneeKind",
+          "instanceId",
+          "maskedFields",
+          "nodeId",
+          "overdue",
+          "processKey",
+          "processName",
+          "status",
+          "taskId",
+          "title",
+          "values"
+        ],
+        "properties": [
+          "approvalMode",
+          "approvedCount",
+          "assigneeKind",
+          "assigneeRoleId",
+          "assigneeUserId",
+          "createdAt",
+          "dueAt",
+          "groupId",
+          "instanceId",
+          "instanceStatus",
+          "maskedFields",
+          "nodeId",
+          "overdue",
+          "processKey",
+          "processName",
+          "status",
+          "taskId",
+          "title",
+          "totalTasks",
+          "values"
+        ]
+      },
+      "OpenTasksView": {
+        "digest": "681e6611575e24ff197e15f12a8f461cb4d56c4ca434dd5667dbd9b47701dce7",
+        "required": [
+          "columns",
+          "filters",
+          "hiddenFields",
+          "page",
+          "pageSize",
+          "rowActions",
+          "rows",
+          "total",
+          "totalPages",
+          "viewArtifactKey",
+          "viewKind",
+          "viewTitle"
+        ],
+        "properties": [
+          "columns",
+          "filters",
+          "hiddenFields",
+          "page",
+          "pageSize",
+          "roleId",
+          "rowActions",
+          "rows",
+          "sortDirection",
+          "sortFieldRef",
+          "total",
+          "totalPages",
+          "viewArtifactKey",
+          "viewKind",
+          "viewTitle"
+        ]
+      },
+      "DoneTaskRow": {
+        "digest": "dc2f129646d0a0384e69ab7ffa25c3dabb99e947bc43d3c8a974bfb4781bbea8",
+        "required": [
+          "instanceId",
+          "maskedFields",
+          "nodeId",
+          "processKey",
+          "processName",
+          "status",
+          "taskId",
+          "title",
+          "values"
+        ],
+        "properties": [
+          "completedAt",
+          "decision",
+          "instanceId",
+          "instanceStatus",
+          "maskedFields",
+          "nodeId",
+          "processKey",
+          "processName",
+          "status",
+          "taskId",
+          "title",
+          "values"
+        ]
+      },
+      "DoneTasksView": {
+        "digest": "16b5646cd061c2132e7b7cd2cf0788cb92fb1e74d68256646f83a40c5ab85260",
+        "required": [
+          "columns",
+          "filters",
+          "hiddenFields",
+          "page",
+          "pageSize",
+          "rowActions",
+          "rows",
+          "total",
+          "totalPages",
+          "viewArtifactKey",
+          "viewKind",
+          "viewTitle"
+        ],
+        "properties": [
+          "columns",
+          "filters",
+          "hiddenFields",
+          "page",
+          "pageSize",
+          "roleId",
+          "rowActions",
+          "rows",
+          "sortDirection",
+          "sortFieldRef",
+          "total",
+          "totalPages",
+          "viewArtifactKey",
+          "viewKind",
+          "viewTitle"
+        ]
+      },
+      "DoneViewScaffold": {
+        "digest": "a7e4750f092304b4385168ac3812d56a9221b81eee65cf9a810ed1e3ee584a46",
+        "required": [
+          "artifactId",
+          "artifactKey",
+          "created",
+          "revisionNo"
+        ],
+        "properties": [
+          "artifactId",
+          "artifactKey",
+          "created",
+          "revisionNo"
+        ]
+      },
+      "MigrationPreflightRequest": {
+        "digest": "513c90b62a13101fb4ccf4c7c7059a0ff94a07f15de8404e4546bb17414425d4",
+        "required": [
+          "targetReleaseId"
+        ],
+        "properties": [
+          "instanceIds",
+          "targetReleaseId"
+        ]
+      },
+      "MigrationItem": {
+        "digest": "589c41d0da941decff37651462ffa1e597192b70288968298c1c8d126add15da",
+        "required": [],
+        "properties": [
+          "eligible",
+          "fromReleaseId",
+          "fromVersion",
+          "instanceId",
+          "reason",
+          "toReleaseId"
+        ]
+      },
+      "InstanceMigrationView": {
+        "digest": "b3108aef7f794051e3a00a6ec6869f2a2ef7fe8dc04a72c2223cca9368e56405",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "eligibleCount",
+          "executedAt",
+          "id",
+          "ineligibleCount",
+          "projectId",
+          "results",
+          "status",
+          "targetReleaseId"
+        ]
+      },
+      "AssistantAssistRequest": {
+        "digest": "ae02ce3a88a8ec3dbf3d4634fd7195e86b3f5db975d931420583ec4664c226f7",
+        "required": [
+          "kind"
+        ],
+        "properties": [
+          "actorId",
+          "dataClassification",
+          "departmentId",
+          "formArtifactId",
+          "instanceId",
+          "kind",
+          "question",
+          "roleIds",
+          "taskId",
+          "taskRevision",
+          "unavailableProviders",
+          "values"
+        ]
+      },
+      "AssistantResponse": {
+        "digest": "1283d0ca9b7bd67b52271a15faa1b35f343ef2eef01b906c691dcd82a42cbe72",
+        "required": [],
+        "properties": [
+          "citations",
+          "content",
+          "createdAt",
+          "degraded",
+          "kind",
+          "message",
+          "status",
+          "suggestionId",
+          "taskRevision",
+          "traceId"
+        ]
+      },
+      "AssistantFeedbackRequest": {
+        "digest": "cb92a38bbe18e7f4ccfa54de43407053d927384c8bea51571bc2d6ec2f44cbdb",
+        "required": [
+          "result"
+        ],
+        "properties": [
+          "note",
+          "reasonCode",
+          "result"
+        ]
+      },
+      "AssistantFeedbackView": {
+        "digest": "7ef84d2983ec3b4f9cf73ab014cdeecac5f7031399aacdaf7d574593a4b51aac",
+        "required": [],
+        "properties": [
+          "actorId",
+          "createdAt",
+          "id",
+          "note",
+          "reasonCode",
+          "result",
+          "suggestionId"
+        ]
+      },
+      "EvaluationSetCreateRequest": {
+        "digest": "6b086cd05a9e0aa93bf1f6ac9b06e9813e95c002083da3767e70dcd3fbf1cb2d",
+        "required": [
+          "samples",
+          "setKey",
+          "version"
+        ],
+        "properties": [
+          "projectId",
+          "samples",
+          "setKey",
+          "version"
+        ]
+      },
+      "EvaluationSetView": {
+        "digest": "6a25e3173b4d4dcc660b7f60037854a652e3dd30d492d2dd85997be8c020539e",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "criticalCases",
+          "digest",
+          "id",
+          "projectId",
+          "safetyCases",
+          "sampleCount",
+          "setKey",
+          "version"
+        ]
+      },
+      "EvaluationSetRunRequest": {
+        "digest": "d78b672dfc8c3d3c3ab352c894a0a14fe2f25899640daadd0a84348db018f35c",
+        "required": [
+          "outputs"
+        ],
+        "properties": [
+          "engineVersion",
+          "irVersion",
+          "modelVersion",
+          "outputs",
+          "promptVersion"
+        ]
+      },
+      "EvaluationSetRunView": {
+        "digest": "394251dbb680bde83f00c6c8e7c6b079fda1542f030483a554fdbb7c71563319",
+        "required": [],
+        "properties": [
+          "baselineRunId",
+          "createdAt",
+          "criticalFailed",
+          "engineVersion",
+          "evaluatorVersion",
+          "gatePassed",
+          "id",
+          "irVersion",
+          "modelVersion",
+          "passed",
+          "promptVersion",
+          "regressionBlocked",
+          "results",
+          "safetyFailed",
+          "score",
+          "setId",
+          "total",
+          "traceId"
+        ]
+      },
+      "DemoSessionIssueRequest": {
+        "digest": "db53226224ff65a7cd9a9cf9437a857464692899769fbc2db8cd73ec7d397e29",
+        "required": [
+          "userId"
+        ],
+        "properties": [
+          "userId"
+        ]
+      },
+      "DemoSessionView": {
+        "digest": "3364ce812900998e9920ec2e4c534d9e9771ac5d344d5d19e229b888cd59401e",
+        "required": [],
+        "properties": [
+          "expiresAt",
+          "id",
+          "roles",
+          "tenantId",
+          "token",
+          "userId"
+        ]
+      },
+      "DemoIdentity": {
+        "digest": "3fba879fead46509fe63b4c018d25f0bd8d7e35d1db84560f5c9cfc739054d4c",
+        "required": [],
+        "properties": [
+          "roles",
+          "userId"
+        ]
+      },
+      "AuthMeView": {
+        "digest": "2c590fe3e61f3ac9ae6b8cbd80c37e7a5c7d164385fdfe6ce8f0f4148fd74695",
+        "required": [],
+        "properties": [
+          "authMode",
+          "tenantId",
+          "userId"
+        ]
+      },
+      "LowcodeProjectionView": {
+        "digest": "c9b6d58112b58fe7537b6e8eacffe525ba23ba76e3e3aa96aa31f0f821c831ee",
+        "required": [],
+        "properties": [
+          "artifactId",
+          "artifactKey",
+          "builtAt",
+          "digest",
+          "kind",
+          "revisionId",
+          "revisionNo",
+          "status"
+        ]
+      },
+      "LowcodeProjectionRebuildResult": {
+        "digest": "b763c8c7933eec7e2819ed899ad9d9f1adca14bbfebe5574524bb2b9c52c4d2e",
+        "required": [],
+        "properties": [
+          "inspected",
+          "projected"
+        ]
+      },
+      "RuntimeTaskView": {
+        "digest": "21588bd6b166b47d73e68318c559a0b6a4ab009bedbaeaeabf1f73b834777ec1",
+        "required": [],
+        "properties": [
+          "approvalMode",
+          "approvedCount",
+          "assigneeKind",
+          "assigneeRoleId",
+          "assigneeUserId",
+          "completedAt",
+          "createdAt",
+          "decision",
+          "dueAt",
+          "formRef",
+          "groupId",
+          "id",
+          "instanceId",
+          "nodeId",
+          "overdue",
+          "projectId",
+          "releaseId",
+          "status",
+          "title",
+          "totalTasks"
+        ]
+      },
+      "RuntimeTaskDetail": {
+        "digest": "b2169576d21d72afb761013dd3351abbe258d67f7288d29d7adeeb4d0c78cbf0",
+        "required": [],
+        "properties": [
+          "allowedActions",
+          "canWithdraw",
+          "data",
+          "form",
+          "formState",
+          "initiatorId",
+          "instanceId",
+          "instanceStatus",
+          "task",
+          "variables"
+        ]
+      },
+      "RuntimeTaskActionRequest": {
+        "digest": "bf4d40e55ada1743ee77223db3b2c868f7acd9e2fd20948656cc88602fa77042",
+        "required": [
+          "action"
+        ],
+        "properties": [
+          "action",
+          "comment",
+          "data",
+          "toUserId",
+          "variables"
+        ]
+      },
+      "RuntimeTaskActionView": {
+        "digest": "6281b2ae8f66ae1f541ccdd671e5c24ae10910596b8a9aad36928a4e2ca40f3c",
+        "required": [],
+        "properties": [
+          "action",
+          "actorId",
+          "comment",
+          "createdAt",
+          "data",
+          "id",
+          "instanceId",
+          "result",
+          "taskId",
+          "variables"
+        ]
+      },
+      "RuntimeReasonRequest": {
+        "digest": "7d85b751c4997dc59a315b4744f67eb3fb57e6fa6a4e00919fed201f6d325dfe",
+        "required": [],
+        "properties": [
+          "reason"
+        ]
+      },
+      "RuntimeNotificationView": {
+        "digest": "80ec0accc6a763b60a2d826bf9734a5dc83ea382c71ff78a24cd17988072a084",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "id",
+          "instanceId",
+          "kind",
+          "message",
+          "projectId",
+          "readAt",
+          "recipientRoleId",
+          "recipientUserId",
+          "taskId",
+          "title"
+        ]
+      },
+      "RuntimeRoleAssignmentView": {
+        "digest": "70ec61578b8c6f48ab7b1ef4a5c8ca0aa8575cec8081f751e40eb851ca46437e",
+        "required": [],
+        "properties": [
+          "grantedAt",
+          "roleId",
+          "userId"
+        ]
+      },
+      "RuntimeRoleGrantRequest": {
+        "digest": "6cb29e73d97e386851c31da25ccf12e9b2ef8d01426330429f2ccf6d26011d3a",
+        "required": [
+          "roleId",
+          "userId"
+        ],
+        "properties": [
+          "roleId",
+          "userId"
+        ]
+      },
+      "TestCaseGenerateRequest": {
+        "digest": "2e202c39543eaf979cdca337a7e89be02c5690233e9d52bd9c81adf13acad5d3",
+        "required": [],
+        "properties": [
+          "appSpecId"
+        ]
+      },
+      "TestCaseGenerationResult": {
+        "digest": "a580a08fde43dc5d3ccfa1a8611b918ea36d213708270e5b027f20c833042df8",
+        "required": [],
+        "properties": [
+          "appSpecId",
+          "cases",
+          "generated",
+          "projectId",
+          "reused"
+        ]
+      },
+      "AutoFixResult": {
+        "digest": "cad72aae0f04b1e0b01fff2edc437146c82c8b31c4dac524d4df18e414230d28",
+        "required": [],
+        "properties": [
+          "afterStatus",
+          "appliedFixes",
+          "beforeStatus",
+          "changeSetId",
+          "remainingBlockers"
+        ]
+      },
+      "AgentRunCreateRequest": {
+        "digest": "bab9e829593452d59b8470c28e6d14b3906753a57cb0f482b26648c69acefffd",
+        "required": [
+          "changeSetId",
+          "scopeId"
+        ],
+        "properties": [
+          "changeSetId",
+          "instruction",
+          "kind",
+          "maxToolCalls",
+          "scopeId"
+        ]
+      },
+      "AgentRunView": {
+        "digest": "57cdd4990107966648ff63c190592af501adbf7ccdc5864b9b84438d154f62fc",
+        "required": [],
+        "properties": [
+          "budget",
+          "createdAt",
+          "createdBy",
+          "errorCode",
+          "errorDetail",
+          "finishedAt",
+          "id",
+          "input",
+          "kind",
+          "projectId",
+          "result",
+          "scopeId",
+          "startedAt",
+          "state",
+          "traceId",
+          "updatedAt"
+        ]
+      },
+      "AgentCheckpointView": {
+        "digest": "048a1d24f25b889adc50ea973e99899675dbc24d74e8e451a3ea4ba6037348cf",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "digest",
+          "id",
+          "seq",
+          "state"
+        ]
+      },
+      "AgentToolCallView": {
+        "digest": "058471635d13e31837b3e6e0c2718fede90a1bceaf93e1f7006db4009b5fc5a3",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "durationMs",
+          "effect",
+          "id",
+          "requestDigest",
+          "responseDigest",
+          "seq",
+          "status",
+          "toolKey"
+        ]
+      },
+      "AgentRunDetail": {
+        "digest": "c4649afcad3611f71a451a0abf8affae2a9a7bd298fde186b5c781e7f5b5720b",
+        "required": [],
+        "properties": [
+          "checkpoints",
+          "run",
+          "toolCalls"
+        ]
+      },
+      "ModelInvocationRequest": {
+        "digest": "75198780c66f8cd599949906cf53632025a6a7bea9c2ad5b27be7ff7fb7ffcae",
+        "required": [
+          "input",
+          "purpose"
+        ],
+        "properties": [
+          "dataClassification",
+          "input",
+          "maxTokens",
+          "model",
+          "projectId",
+          "purpose",
+          "temperature",
+          "unavailableProviders"
+        ]
+      },
+      "ModelInvocationResult": {
+        "digest": "add5f25d9c07ebb3580e6e31412c9993cfe011d4d9171154ed56adba68ab63e4",
+        "required": [],
+        "properties": [
+          "attempts",
+          "completionTokens",
+          "content",
+          "dataClassification",
+          "durationMs",
+          "failedProviders",
+          "fallbackUsed",
+          "finishReason",
+          "manualOnly",
+          "model",
+          "policyVersion",
+          "promptTokens",
+          "providerId",
+          "purpose",
+          "reason",
+          "redacted",
+          "traceId"
+        ]
+      },
+      "ReleaseArtifactChange": {
+        "digest": "277a968dd25f402eb0db668de5339d8b7354551b89cedea0b9221865a22bb893",
+        "required": [],
+        "properties": [
+          "artifactKey",
+          "changeType",
+          "fromRevisionNo",
+          "kind",
+          "toRevisionNo"
+        ]
+      },
+      "ReleaseNotes": {
+        "digest": "3c94c43a8fb4347555b4f43d1f2c32652f1a6ec48467f36e6d2dcac9c9f9db78",
+        "required": [],
+        "properties": [
+          "changes",
+          "generatedAt",
+          "preflightStatus",
+          "previousVersionNo",
+          "projectId",
+          "releaseId",
+          "risks",
+          "rollbackPlan",
+          "summary",
+          "testEvidence",
+          "title",
+          "versionNo"
+        ]
+      },
+      "ReleaseImpact": {
+        "digest": "a5a1d64e8c5b4fbcbed3ed593a25738b4094edd04cfd91ec9533818577bbb1c8",
+        "required": [],
+        "properties": [
+          "changedArtifacts",
+          "generatedAt",
+          "openTasksOnRelease",
+          "previousVersionNo",
+          "projectId",
+          "releaseId",
+          "runningInstancesOnPrevious",
+          "runningInstancesOnRelease",
+          "scheduledTimersOnRelease",
+          "totalArtifacts",
+          "warnings"
+        ]
+      },
+      "RollbackImpact": {
+        "digest": "22df2c553c521356faa7bbcd55ae978dab90ab005ba4438b0cd05b750c62106b",
+        "required": [],
+        "properties": [
+          "generatedAt",
+          "instancesRemainPinned",
+          "openTasksOnCurrent",
+          "releaseId",
+          "runningInstancesOnCurrent",
+          "runningInstancesOnTarget",
+          "scheduledTimersOnCurrent",
+          "targetReleaseId",
+          "targetVersion",
+          "warnings"
+        ]
+      },
+      "ReleaseApprovalRequest": {
+        "digest": "7aa3c67f8456e72211b1957c7ef6a1b81d1c48df649886246fdff3e5b1e2ae8f",
+        "required": [],
+        "properties": [
+          "note"
+        ]
+      },
+      "ReleaseApprovalDecision": {
+        "digest": "278221e0b6d791297a5c2f0af143802680e228044f2a4899e27c73aa8e484db9",
+        "required": [
+          "decision"
+        ],
+        "properties": [
+          "decision",
+          "note"
+        ]
+      },
+      "ReleaseApprovalView": {
+        "digest": "a5286e94ef9f77d26631d56e7295f523a887ece9e8b6531365817de1bcd6fa64",
+        "required": [],
+        "properties": [
+          "consumedAt",
+          "decidedAt",
+          "decidedBy",
+          "decisionNote",
+          "id",
+          "projectId",
+          "releaseId",
+          "requestedAt",
+          "requestedBy",
+          "status",
+          "summary"
+        ]
+      },
+      "ReleaseRoutingRequest": {
+        "digest": "27e260b43abb274084573fe8a5d1b52163f718c24a40a6a321c45835dbce8999",
+        "required": [],
+        "properties": [
+          "routingKey"
+        ]
+      },
+      "ReleaseRoutingDecision": {
+        "digest": "8277acd46a6e6a3d413592504e024740a928dfc3cee6934911b727c9afe621e0",
+        "required": [],
+        "properties": [
+          "bucket",
+          "deploymentId",
+          "deploymentStatus",
+          "fallbackUsed",
+          "projectId",
+          "reason",
+          "releaseId",
+          "releaseStatus",
+          "releaseVersion",
+          "routingKey",
+          "trafficPercent"
+        ]
+      },
+      "AuditExportView": {
+        "digest": "b201bb38dbe5283c1e989ed3929b18fd944fed83d6c5c7c5820b1b89c90e934b",
+        "required": [],
+        "properties": [
+          "eventCount",
+          "events",
+          "rootHash",
+          "sealId",
+          "sealedAt"
+        ]
+      },
+      "AuditSealView": {
+        "digest": "ca17400f40572791ac98c0e9d0f3a25ad4419fc145f0595c6848dcf8a4236798",
+        "required": [],
+        "properties": [
+          "createdAt",
+          "createdBy",
+          "eventCount",
+          "id",
+          "rootHash",
+          "sealedAt"
+        ]
+      },
+      "AuditVerifyResult": {
+        "digest": "0407f1b95e5fcb1d9055154861f46550a50ba164de7e8df4dd96603e979fbedf",
+        "required": [],
+        "properties": [
+          "currentEventCount",
+          "recomputedRootHash",
+          "sealId",
+          "storedEventCount",
+          "storedRootHash",
+          "valid"
+        ]
+      },
+      "DataFieldClassification": {
+        "digest": "ee3c1a06bbe39f7ac21fd8aa7ba2a464252339605492597e937c01c0d3ab02dc",
+        "required": [],
+        "properties": [
+          "artifactKey",
+          "classification",
+          "fieldId",
+          "fieldKey",
+          "label",
+          "reason"
+        ]
+      },
+      "DataClassificationView": {
+        "digest": "346a1e3f5d439926705d11b8576ed2c7464ea15090cff1633fa479591bac7fc8",
+        "required": [],
+        "properties": [
+          "counts",
+          "fieldCount",
+          "fields",
+          "projectId"
+        ]
+      },
+      "MaskPreviewRequest": {
+        "digest": "7b9ff9c63cd3730bf84cf12b9919cca5ed1a5eff9208aef5765c03cf04b8e635",
+        "required": [
+          "values"
+        ],
+        "properties": [
+          "values"
+        ]
+      },
+      "MaskedField": {
+        "digest": "3d41c9450741e23f543a070c4ff4414adb4ce926344e4951ada6ba316c4df4a3",
+        "required": [],
+        "properties": [
+          "classification",
+          "fieldKey",
+          "masked"
+        ]
+      },
+      "MaskPreviewView": {
+        "digest": "95e729e05ad669a300b6524e1e71419eca5035797c35ce20653401cba5e9bdfc",
+        "required": [],
+        "properties": [
+          "maskedFields",
+          "maskedValues",
+          "originalDigest",
+          "projectId"
+        ]
+      },
+      "DataSubjectRequestCreate": {
+        "digest": "508d2ad424ec199f1a6ed4e0adb97592165dd839f42a266de55bd7fd7d6ebe99",
+        "required": [
+          "kind",
+          "subjectUserId"
+        ],
+        "properties": [
+          "kind",
+          "reason",
+          "subjectUserId"
+        ]
+      },
+      "DataSubjectRequestView": {
+        "digest": "0f96aedc260d83e50bd1c809c23afd062c5fa56d21d951651f1e3bb595a175c8",
+        "required": [],
+        "properties": [
+          "executedAt",
+          "executedBy",
+          "id",
+          "kind",
+          "projectId",
+          "reason",
+          "requestedAt",
+          "requestedBy",
+          "result",
+          "status",
+          "subjectUserId"
+        ]
+      },
+      "ObservabilityAlert": {
+        "digest": "bf8ad02d034f3e0d7548fb41e04823acc43af8676dc0334dd660a3886b35db47",
+        "required": [],
+        "properties": [
+          "code",
+          "message",
+          "severity",
+          "value"
+        ]
+      },
+      "ObservabilityOverview": {
+        "digest": "89c6bccac73d94ac63b799792c6274d56b646681e6d9b9e77337d86c91ad91e8",
+        "required": [],
+        "properties": [
+          "alerts",
+          "business",
+          "generatedAt",
+          "request"
+        ]
+      },
+      "ProjectMemoryRequest": {
+        "digest": "538cf04c128478f0629c820a67f0d18f4831d651143a9a3ee09433cd6f43ba72",
+        "required": [
+          "content",
+          "kind",
+          "sourceRef",
+          "title"
+        ],
+        "properties": [
+          "content",
+          "expiresAt",
+          "kind",
+          "sourceRef",
+          "title"
+        ]
+      },
+      "ProjectMemoryView": {
+        "digest": "8997240b19a0fa0ad6cf42e5086af920b8a495de693e8a60c7ad5cdf5db62451",
+        "required": [],
+        "properties": [
+          "confirmedAt",
+          "confirmedBy",
+          "content",
+          "createdAt",
+          "createdBy",
+          "expiresAt",
+          "id",
+          "kind",
+          "projectId",
+          "sourceRef",
+          "status",
+          "title",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "AiBudgetUpdate": {
+        "digest": "b102d0f8768316a50ee1cedbccecd062347270ffb81c8c48e0eaafc6e6678bc1",
+        "required": [],
+        "properties": [
+          "enabled",
+          "inputPriceMicrosPerMillion",
+          "maxConcurrentAgentRuns",
+          "monthlyBudgetMicros",
+          "outputPriceMicrosPerMillion",
+          "reason",
+          "warningPercent"
+        ]
+      },
+      "AiBudgetPolicyView": {
+        "digest": "00313e9a714f243c7c2827910c6bf59da25ddfb2dee8391d7235620616feba3b",
+        "required": [],
+        "properties": [
+          "configured",
+          "enabled",
+          "inputPriceMicrosPerMillion",
+          "maxConcurrentAgentRuns",
+          "monthlyBudgetMicros",
+          "outputPriceMicrosPerMillion",
+          "projectId",
+          "updatedAt",
+          "updatedBy",
+          "warningPercent"
+        ]
+      },
+      "AiBudgetSummary": {
+        "digest": "d57341b709dd71268d41c95e2e3d9519c14a10746766efe1a52c73c6568b0006",
+        "required": [],
+        "properties": [
+          "activeAgentRuns",
+          "alerts",
+          "remainingMicros",
+          "status",
+          "usedMicros",
+          "usedPercent"
+        ]
+      },
+      "AiBudgetOverview": {
+        "digest": "dfc83ac0f6e371f207c919549e4d225a5e4b44f64363ec05096e2a02629a012f",
+        "required": [],
+        "properties": [
+          "policy",
+          "summary"
+        ]
+      },
+      "AiBudgetAdjustment": {
+        "digest": "5f3d75bbbbe0c32dc2663d2fd7ed24c590eedb0f6c0db431b3d33ed2469a0aa5",
+        "required": [
+          "amountMicros",
+          "reason"
+        ],
+        "properties": [
+          "amountMicros",
+          "reason"
+        ]
+      },
+      "AiSpendEntryView": {
+        "digest": "890323cbf77698dd8fc520c8c63129a1ccc4ad58982447e5e2fdbeca8641ebeb",
+        "required": [],
+        "properties": [
+          "amountMicros",
+          "completionTokens",
+          "createdBy",
+          "id",
+          "kind",
+          "model",
+          "occurredAt",
+          "promptTokens",
+          "provider",
+          "reason",
+          "referenceId"
+        ]
+      }
+    }
+  }
+}

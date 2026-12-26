@@ -1,0 +1,52 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "appSpecRef": "appspec.expense@1.2",
+  "kind": "RuleSet",
+  "spec": {
+    "hitPolicy": "unique",
+    "inputs": [
+      {
+        "fieldRef": "field.expense.amount",
+        "key": "amount",
+        "label": "付款金额",
+        "type": "currency"
+      }
+    ],
+    "name": "费用阈值规则",
+    "outputs": [
+      {
+        "key": "requiresGm",
+        "label": "需总经理审批",
+        "type": "boolean"
+      }
+    ],
+    "rows": [
+      {
+        "conditions": [
+          {
+            "input": "amount",
+            "op": "gte",
+            "value": "50000.00"
+          }
+        ],
+        "id": "row.gm.01",
+        "outcomes": {
+          "requiresGm": true
+        }
+      },
+      {
+        "conditions": [
+          {
+            "input": "amount",
+            "op": "lt",
+            "value": "50000.00"
+          }
+        ],
+        "id": "row.gm.02",
+        "outcomes": {
+          "requiresGm": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "FormDef",
+  "appSpecRef": "appspec.leave@1.0",
+  "spec": {
+    "title": "员工请假申请",
+    "dataEntity": "entity.leave_request",
+    "layout": {
+      "sections": [
+        {
+          "id": "sec.leave.base",
+          "title": "请假信息",
+          "fieldIds": [
+            "field.leave.type",
+            "field.leave.start",
+            "field.leave.end",
+            "field.leave.days",
+            "field.leave.reason",
+            "field.leave.attachment"
+          ]
+        }
+      ]
+    },
+    "fields": [
+      {
+        "id": "field.leave.type",
+        "key": "leaveType",
+        "label": "请假类型",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "annual",
+            "label": "年假"
+          },
+          {
+            "value": "sick",
+            "label": "病假"
+          },
+          {
+            "value": "personal",
+            "label": "事假"
+          }
+        ]
+      },
+      {
+        "id": "field.leave.start",
+        "key": "startDate",
+        "label": "开始日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "id": "field.leave.end",
+        "key": "endDate",
+        "label": "结束日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "id": "field.leave.days",
+        "key": "days",
+        "label": "请假天数",
+        "type": "number",
+        "required": true,
+        "min": 1
+      },
+      {
+        "id": "field.leave.reason",
+        "key": "reason",
+        "label": "请假事由",
+        "type": "textarea",
+        "required": true,
+        "validators": [
+          {
+            "id": "v.leave.reason",
+            "expr": {
+              "op": "gte",
+              "left": {
+                "var": "form.reason"
+              },
+              "right": {
+                "lit": ""
+              }
+            },
+            "message": "请假事由不能为空"
+          }
+        ]
+      },
+      {
+        "id": "field.leave.attachment",
+        "key": "attachment",
+        "label": "证明附件",
+        "type": "attachment",
+        "required": false
+      }
+    ],
+    "actions": [
+      {
+        "id": "act.leave.submit",
+        "label": "提交请假",
+        "kind": "submit"
+      }
+    ],
+    "permissionPolicyRefs": [
+      "perm.leave.v1"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "FormDef",
+  "appSpecRef": "appspec.expense@1.2",
+  "spec": {
+    "title": "采购付款申请",
+    "dataEntity": "entity.expense_claim",
+    "fields": [
+      {
+        "id": "field.expense.amount",
+        "key": "amount",
+        "label": "付款金额",
+        "type": "unknown_type",
+        "currency": "CNY",
+        "required": true,
+        "validators": [
+          {
+            "id": "v.amount.positive",
+            "expr": {
+              "op": "gt",
+              "left": {
+                "var": "form.amount"
+              },
+              "right": {
+                "lit": "0.00"
+              }
+            },
+            "message": "金额必须大于 0"
+          }
+        ]
+      },
+      {
+        "id": "field.expense.type",
+        "key": "expenseType",
+        "label": "费用类型",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "goods",
+            "label": "货款"
+          },
+          {
+            "value": "service",
+            "label": "服务费"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "act.submit",
+        "label": "提交申请",
+        "kind": "submit"
+      }
+    ],
+    "permissionPolicyRefs": [
+      "perm.expense.v3"
+    ]
+  }
+}

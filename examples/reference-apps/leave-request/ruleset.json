@@ -1,0 +1,52 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "RuleSet",
+  "appSpecRef": "appspec.leave@1.0",
+  "spec": {
+    "name": "请假天数审批规则",
+    "hitPolicy": "unique",
+    "inputs": [
+      {
+        "key": "days",
+        "type": "number",
+        "label": "请假天数",
+        "fieldRef": "field.leave.days"
+      }
+    ],
+    "outputs": [
+      {
+        "key": "requiresDirector",
+        "type": "boolean",
+        "label": "需总监审批"
+      }
+    ],
+    "rows": [
+      {
+        "id": "row.leave.director",
+        "conditions": [
+          {
+            "input": "days",
+            "op": "gte",
+            "value": "3"
+          }
+        ],
+        "outcomes": {
+          "requiresDirector": true
+        }
+      },
+      {
+        "id": "row.leave.manager",
+        "conditions": [
+          {
+            "input": "days",
+            "op": "lt",
+            "value": "3"
+          }
+        ],
+        "outcomes": {
+          "requiresDirector": false
+        }
+      }
+    ]
+  }
+}

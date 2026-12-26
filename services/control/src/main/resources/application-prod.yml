@@ -1,0 +1,5 @@
+loom:
+  identity:
+    # Production profile: no ambient demo identity and no anonymous demo session issuance.
+    require-auth: ${LOOM_IDENTITY_REQUIRE_AUTH:true}
+    demo-session-enabled: ${LOOM_IDENTITY_DEMO_SESSION_ENABLED:false}

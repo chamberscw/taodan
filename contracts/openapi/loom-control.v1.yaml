@@ -1,0 +1,3970 @@
+openapi: 3.1.0
+info:
+  title: LoomAI control plane — Phase 0 walking slice
+  version: 0.21.5
+  description: >
+    The implemented HTTP slice for the low-code walking skeleton, including the
+    Phase 1 FormDef / RuleSet / ProcessDef / PermissionPolicy runtime previews,
+    plus FR-01/02/03 slice endpoints. Canonical IR v0.1 JSON Schema definitions
+    for AppSpec, FormDef, ProcessDef, RuleSet, ViewDef, PermissionPolicy and
+    TestCase live under contracts/schemas/ir/v0.1/; IRDocument below is the
+    shared OpenAPI envelope and client-codegen entry point.
+    Normative design: LMA-API-008 and LMA-DETAIL-006. This file only lists
+    implemented endpoints; unimplemented designed endpoints stay in the design docs.
+servers:
+  - url: http://localhost:8080
+    description: loom-control (local)
+paths:
+  /v1/health:
+    get:
+      summary: Process liveness
+      responses:
+        "200":
+          description: UP
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  service: { type: string }
+  /v1/projects:
+    get:
+      summary: List projects for the demo tenant
+      responses:
+        "200":
+          description: Page of projects
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectPage" }
+    post:
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProjectRequest" }
+      responses:
+        "201":
+          description: Created; Location points at the project
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/projects/{projectId}:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    get:
+      summary: Project head including draftRevision
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Permanently delete a project and all project-scoped data (requires project.delete)
+      description: >
+        Removes artifacts, requirements, change sets, releases, runtime rows, memberships and
+        low-code projections in one transaction. Audit events are append-only and retained; a
+        project.deleted audit event is appended.
+      responses:
+        "204":
+          description: Deleted
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/projects/{projectId}/requirements:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    get:
+      summary: Requirements of a project
+      responses:
+        "200":
+          description: Page of requirements
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequirementPage" }
+    post:
+      summary: Submit the immutable source text of a requirement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateRequirementRequest" }
+      responses:
+        "201":
+          description: Created requirement
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Requirement" }
+        "400": { $ref: "#/components/responses/Problem" }
+  /v1/requirements/{requirementId}:
+    get:
+      summary: Read a requirement
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Requirement
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Requirement" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/projects/{projectId}/artifacts:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    get:
+      summary: Artifact summaries (not the JSON content)
+      responses:
+        "200":
+          description: Page of artifact summaries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtifactSummaryPage" }
+  /v1/artifacts/{artifactId}:
+    get:
+      summary: Current artifact revision including content
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Artifact detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtifactDetail" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/artifacts/{artifactId}/revisions/{revisionNo}:
+    get:
+      summary: A historical immutable artifact revision
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: revisionNo, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Artifact detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtifactDetail" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/projects/{projectId}/change-sets:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    get:
+      summary: ChangeSets (walking slice returns full details for each)
+      responses:
+        "200":
+          description: Page of ChangeSet details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeSetPage" }
+    post:
+      summary: Create a manual ChangeSet with validated patch operations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateChangeSetRequest" }
+      responses:
+        "202":
+          description: Candidate created (manual synchronous slice; not an agent run)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeSetDetail" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/change-sets/{changeSetId}:
+    get:
+      summary: ChangeSet detail (groups, operations, latest validation)
+      parameters:
+        - { name: changeSetId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeSetDetail" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/change-sets/{changeSetId}/validate:
+    post:
+      summary: Deterministic G0–G4 validation (structure, refs, semantics, security, test simulation)
+      parameters:
+        - { name: changeSetId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "202":
+          description: ValidationRun created; full detail returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeSetDetail" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/change-sets/{changeSetId}/reject:
+    post:
+      summary: Reject (abandon) an open / in_review ChangeSet without applying operations
+      parameters:
+        - { name: changeSetId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RejectChangeSetRequest" }
+      responses:
+        "200":
+          description: ChangeSet marked rejected (all atomic groups rejected, audit recorded)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeSetDetail" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/change-sets/{changeSetId}/apply:
+    post:
+      summary: Apply accepted atomic groups with project-level OCC
+      parameters:
+        - { name: changeSetId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: If-Match, in: header, required: true, schema: { type: string, pattern: '^\"rev-[0-9]+\"$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplyRequest" }
+      responses:
+        "200":
+          description: Applied or rejected (with no accepted group)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplyResult" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "428": { $ref: "#/components/responses/Problem" }
+
+  /v1/lowcode/forms/{artifactId}/evaluate:
+    post:
+      summary: Evaluate FormDef visibility, required, field type constraints and validators
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FormEvaluationRequest" }
+      responses:
+        "200":
+          description: Per-field runtime state; this is design-time simulation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FormEvaluationResult" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/lowcode/rules/{artifactId}/evaluate:
+    post:
+      summary: Evaluate a RuleSet decision table (unique / first / collect)
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuleEvaluationRequest" }
+      responses:
+        "200":
+          description: Matched rows and outcomes; unique overlap sets conflict=true
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleEvaluationResult" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/lowcode/processes/{artifactId}/validate:
+    post:
+      summary: Structural ProcessDef graph check (G0/G1 subset; does not execute BPMN)
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Findings; valid when no findings exist
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcessGraphValidationResult" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/lowcode/permissions/{artifactId}/check:
+    post:
+      summary: Evaluate PermissionPolicy grants, rowFilter and field access for a simulated identity
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PermissionCheckRequest" }
+      responses:
+        "200":
+          description: Allowed only when a matching grant passes its rowFilter
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PermissionEvaluationResult" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+
+  /v1/access/catalog:
+    get:
+      summary: Platform role catalog (7 roles, scopes and fine-grained actions)
+      responses:
+        "200":
+          description: Role definitions; application roles from PermissionPolicy are never listed
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RoleView" } }
+  /v1/access/me:
+    get:
+      summary: Effective platform roles and actions of the current demo actor
+      parameters:
+        - name: projectId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Effective access; include project-scoped grants when projectId is supplied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EffectiveAccessView" }
+  /v1/access/assignments:
+    get:
+      summary: List active platform or project role assignments
+      parameters:
+        - name: projectId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Tenant-level assignments without projectId, otherwise project-level assignments
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RoleAssignmentView" } }
+        "403": { $ref: "#/components/responses/Problem" }
+    post:
+      summary: Grant a platform role (tenant-level if projectId is null, otherwise project-level)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoleAssignmentRequest" }
+      responses:
+        "204":
+          description: Granted (upsert reactivates a revoked assignment)
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Revoke a platform or project role assignment
+      parameters:
+        - { name: userId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: roleCode, in: query, required: true, schema: { type: string } }
+        - { name: projectId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "204":
+          description: Revoked (idempotent)
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/access/evaluate:
+    post:
+      summary: Evaluate an action for a user, including release.approve duty separation (requires role.assign)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccessEvaluationRequest" }
+      responses:
+        "200":
+          description: Allowed or denied with a stable reason
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccessDecision" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+
+  /v1/requirements/{requirementId}/analysis:
+    get:
+      summary: Recognition summary and clarification questions
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Deterministic recognition summary (not a model gateway response)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequirementAnalysisView" }
+    post:
+      summary: Re-run analysis and create the next round (at most three open questions)
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Updated recognition summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequirementAnalysisView" }
+  /v1/requirements/{requirementId}/clarifications:
+    get:
+      summary: List clarifications ordered by launch impact
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Clarifications
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Clarification" } }
+  /v1/clarifications/{clarificationId}/respond:
+    post:
+      summary: Answer, accept an assumption, or mark a clarification non-blocking
+      parameters:
+        - { name: clarificationId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClarificationResponseRequest" }
+      responses:
+        "200":
+          description: Resolved clarification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Clarification" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/requirements/{requirementId}/app-specs:
+    get:
+      summary: List AppSpec versions for a requirement (newest first)
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: AppSpec versions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AppSpec" } }
+    post:
+      summary: Generate a new AppSpec draft from the requirement and clarification answers
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "201":
+          description: New draft version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSpec" }
+  /v1/app-specs/{appSpecId}:
+    get:
+      summary: Read an AppSpec version
+      parameters:
+        - { name: appSpecId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: AppSpec
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSpec" }
+    put:
+      summary: Edit a draft AppSpec (confirmed versions are immutable)
+      parameters:
+        - { name: appSpecId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateAppSpecRequest" }
+      responses:
+        "200":
+          description: Updated draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSpec" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/app-specs/{appSpecId}/confirm:
+    post:
+      summary: Confirm H1; blocks with OPEN_CLARIFICATIONS / OPEN_ISSUES and supersedes older confirmed versions
+      parameters:
+        - { name: appSpecId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Confirmed AppSpec
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSpec" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/requirements/{requirementId}/attachments:
+    get:
+      summary: List attachment metadata and locator segments
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Attachments
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RequirementAttachment" } }
+    post:
+      summary: Upload and parse a PDF, DOCX or TXT attachment (<=20 MB)
+      parameters:
+        - { name: requirementId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Stored attachment; parseStatus may be failed with parseError while original is kept
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequirementAttachment" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/attachments/{attachmentId}:
+    get:
+      summary: Read attachment metadata, parse status and locator segments
+      parameters:
+        - { name: attachmentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Attachment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequirementAttachment" }
+  /v1/attachments/{attachmentId}/reparse:
+    post:
+      summary: Retry parsing the stored original file
+      parameters:
+        - { name: attachmentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Updated attachment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequirementAttachment" }
+  /v1/attachments/{attachmentId}/content:
+    get:
+      summary: Download the original attachment
+      parameters:
+        - { name: attachmentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Original file (Content-Disposition attachment)
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+
+  /v1/app-specs/{appSpecId}/generation-plans:
+    get:
+      summary: List generation plans created from an AppSpec
+      parameters:
+        - { name: appSpecId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Generation plans with tasks (newest first)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/GenerationPlan" } }
+    post:
+      summary: Create a dependency-ordered generation plan from a confirmed AppSpec
+      parameters:
+        - { name: appSpecId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "201":
+          description: Queued plan with six tasks whose dependencies form a DAG
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GenerationPlan" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/projects/{projectId}/generation-plans:
+    get:
+      summary: List generation plans in a project
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Plans with tasks
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/GenerationPlan" } }
+  /v1/generation-plans/{planId}:
+    get:
+      summary: Read a plan with task states, dependencies and generated artifact references
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Plan detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GenerationPlan" }
+  /v1/generation-plans/{planId}/run:
+    post:
+      summary: Run pending tasks whose dependencies are complete (idempotent for same-digest artifacts)
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Plan after execution (completed or failed with task messages)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GenerationPlan" }
+  /v1/generation-plans/{planId}/cancel:
+    post:
+      summary: Cancel pending tasks and keep already generated artifacts
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Cancelled plan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GenerationPlan" }
+  /v1/generation-plans/{planId}/coverage:
+    get:
+      summary: Requirement → artifact provenance coverage (covered / assumption_only / uncovered)
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Coverage with per-requirement evidence pointers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoverageView" }
+
+  /v1/lowcode/forms/validate:
+    post:
+      summary: Validate a candidate FormDef content before designer save (G0/G1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: Complete FormDef DocumentBody }
+      responses:
+        "200":
+          description: Validation result with stable finding codes and JSON pointers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FormDesignValidationResult" }
+
+  /v1/lowcode/processes/validate:
+    post:
+      summary: Validate a candidate ProcessDef (G0–G2) for the flow designer
+      parameters:
+        - name: projectId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: Complete ProcessDef DocumentBody }
+      responses:
+        "200":
+          description: Graph and condition-variable findings; condition vars limited to referenced form fields or declared process variables
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcessGraphValidationResult" }
+
+  /v1/change-sets/{changeSetId}/diff:
+    get:
+      summary: Deterministic semantic IR diff (stable identities, before/after, changed fields)
+      parameters:
+        - { name: changeSetId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Semantic diff grouped by artifact
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SemanticDiffView" }
+  /v1/engine-adapters:
+    get:
+      summary: Engine Adapter v0 capability registry (advertised operations only)
+      responses:
+        "200":
+          description: Registered adapters
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/EngineCapability" } }
+  /v1/engine-adapters/{engine}/validate:
+    post:
+      summary: Deterministic validation for a candidate IR DocumentBody
+      parameters:
+        - { name: engine, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Engine validation findings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineValidationResult" }
+  /v1/engine-adapters/{engine}/compile:
+    post:
+      summary: Deterministically compile a validated IR DocumentBody to an engine bundle
+      parameters:
+        - { name: engine, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Compiled bundle and source/bundle digests
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineCompileResult" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/engine-adapters/{engine}/simulate:
+    post:
+      summary: Dry-run simulation against the current artifact revision
+      parameters:
+        - { name: engine, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EngineSimulationRequest" }
+      responses:
+        "200":
+          description: Simulation result with traceId
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EngineSimulationResult" }
+  /v1/audit-events:
+    get:
+      summary: Query append-only tenant audit events
+      parameters:
+        - { name: projectId, in: query, schema: { type: string, format: uuid } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: objectType, in: query, schema: { type: string } }
+        - { name: objectId, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 200 } }
+      responses:
+        "200":
+          description: Audit events (newest first)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AuditEventView" } }
+  /v1/agent-scopes:
+    post:
+      summary: Issue a short-lived Agent scope bound to tenant/project/user/task/capabilities
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentScopeCreateRequest" }
+      responses:
+        "201":
+          description: Issued scope
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentScopeView" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/agent-scopes/{scopeId}:
+    get:
+      summary: Read an Agent scope
+      parameters:
+        - { name: scopeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Scope state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentScopeView" }
+  /v1/agent-scopes/{scopeId}/authorize:
+    post:
+      summary: Check intersection of scope capabilities and the user's own permissions; production actions are forbidden
+      parameters:
+        - { name: scopeId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentScopeAuthorizeRequest" }
+      responses:
+        "200":
+          description: Allow/deny with stable reason code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentScopeDecision" }
+  /v1/agent-scopes/{scopeId}/revoke:
+    post:
+      summary: Immediately revoke an Agent scope
+      parameters:
+        - { name: scopeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Revoked }
+  /v1/model-gateway/policy:
+    get:
+      summary: Read tenant model routing, boundary, redaction and fallback policy
+      responses:
+        "200":
+          description: Tenant policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModelGatewayPolicy" }
+    put:
+      summary: Update tenant model gateway policy (requires tenant.model_gateway.manage)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModelGatewayPolicy" }
+      responses:
+        "200":
+          description: Updated policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModelGatewayPolicy" }
+  /v1/model-gateway/preview:
+    post:
+      summary: Deterministic routing/boundary/redaction preview including fallback to manual-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModelGatewayPreviewRequest" }
+      responses:
+        "200":
+          description: Selected provider or explicit manual-only result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModelGatewayPreview" }
+  /v1/evaluations/baseline:
+    get:
+      summary: Read the versioned 30-case baseline dataset metadata and samples
+      responses:
+        "200":
+          description: Baseline metadata + samples
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationBaselineView" }
+  /v1/evaluations/baseline/runs:
+    get:
+      summary: List persisted baseline evaluation runs for the tenant
+      parameters:
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Recent runs
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/EvaluationRunView" } }
+    post:
+      summary: Score candidate outputs against the 30-case baseline and persist versioned results
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EvaluationRunRequest" }
+      responses:
+        "201":
+          description: Evaluation run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationRunView" }
+  /v1/projects/{projectId}/reference-apps/import:
+    post:
+      summary: Import hand-written IR reference app documents as origin=manual revision 1
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReferenceAppImportRequest" }
+      responses:
+        "201":
+          description: Imported manual artifacts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReferenceAppImportResult" }
+  /v1/projects/{projectId}/releases:
+    get:
+      summary: List immutable release manifests for a project
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Releases
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ReleaseView" } }
+    post:
+      summary: Snapshot the current artifact revisions into an immutable release bundle
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { type: object, properties: { note: { type: string }, rollbackPlan: { type: string } } }
+      responses:
+        "201":
+          description: Release bundle
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+  /v1/releases/{releaseId}:
+    get:
+      summary: Read a release bundle and its deployments
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Release detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+  /v1/releases/{releaseId}/promote:
+    post:
+      summary: Promote the same immutable bundle through dev, staging, prod (prod needs an independent approver)
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PromoteReleaseRequest" }
+      responses:
+        "200":
+          description: Release with deployment record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/releases/{releaseId}/rollback:
+    post:
+      summary: Roll back the active production release to the previous available production bundle
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RollbackReleaseRequest" }
+      responses:
+        "200":
+          description: The now-active previous release
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+  /v1/test-cases/{artifactId}/simulate:
+    post:
+      summary: FR-04-02 deterministic TestCase dry-run simulation (identity, clock, tasks, gateway, outcomes)
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Bound to test-case digest + project IR digest + simulated clock; no external side effects
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TestSimulationResponse" }
+        "422": { $ref: "#/components/responses/Problem" }
+
+  /v1/lowcode/rules/validate:
+    post:
+      summary: FR-03-03 rule-table design validation (duplicates, empty conditions, types, unreachable rows)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Design findings with severity warning/error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleDesignResult" }
+  /v1/lowcode/rules/evaluate-candidate:
+    post:
+      summary: Evaluate an edited candidate RuleSet with sample inputs (no artifact write)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document: { type: object }
+                inputs: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: Design result plus matched rows and outcomes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleEvaluationPreviewResponse" }
+  /v1/artifacts/{artifactId}/revisions:
+    get:
+      summary: FR-03-07 immutable revision history with origin/actor/semantic summary
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Artifact history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtifactHistoryView" }
+  /v1/projects/{projectId}/locks:
+    get:
+      summary: List active element locks in a project
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Active locks
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ElementLockView" } }
+    post:
+      summary: Lock an artifact path (field/node/rule row) or "/" for the whole artifact
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ElementLockCreateRequest" }
+      responses:
+        "201":
+          description: Lock created; requires artifact.edit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ElementLockView" }
+  /v1/locks/{lockId}:
+    delete:
+      summary: Release a lock (requires artifact.edit and writes audit)
+      parameters:
+        - { name: lockId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Released lock
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ElementLockView" }
+  /v1/artifacts/{artifactId}/local-suggestions:
+    post:
+      summary: FR-03-04 deterministic conversational local suggestion (proposal only, no draft write)
+      parameters:
+        - { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LocalSuggestionCreateRequest" }
+      responses:
+        "201":
+          description: Proposal with rationale, impact, risk and operations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LocalSuggestionView" }
+  /v1/local-suggestions/{suggestionId}:
+    get:
+      summary: Read a suggestion; returns stale when artifact digest changed
+      parameters:
+        - { name: suggestionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Suggestion state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LocalSuggestionView" }
+  /v1/local-suggestions/{suggestionId}/accept:
+    post:
+      summary: Accept a fresh suggestion as a normal H2 ChangeSet (does not auto-apply)
+      parameters:
+        - { name: suggestionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Suggestion plus created ChangeSet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LocalSuggestionAcceptResult" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/local-suggestions/{suggestionId}/ignore:
+    post:
+      summary: Ignore a suggestion without modifying any artifact
+      parameters:
+        - { name: suggestionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Ignored suggestion
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LocalSuggestionView" }
+
+  /v1/releases/{releaseId}/preflight:
+    get:
+      summary: Latest persisted release preflight report
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Latest preflight
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleasePreflightView" }
+    post:
+      summary: Run FR-04-03 preflight checks (confirmed spec, unresolved groups, blocked validation, P0 tests, approver, rollback point, eval regression)
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Persisted preflight report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleasePreflightView" }
+  /v1/releases/{releaseId}/traffic:
+    post:
+      summary: Change production canary traffic percent (100 activates the release)
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrafficRequest" }
+      responses:
+        "200":
+          description: Updated release/deployment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+  /v1/releases/{releaseId}/pause:
+    post:
+      summary: Manually pause active/canary production deployment
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PauseRequest" }
+      responses:
+        "200":
+          description: Paused release
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+  /v1/releases/{releaseId}/health:
+    post:
+      summary: Report error rate; exceeding threshold auto-pauses canary/active production
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HealthRequest" }
+      responses:
+        "200":
+          description: Release view after health evaluation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseView" }
+  /v1/projects/{projectId}/instances:
+    get:
+      summary: List process instances (optionally by status)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Instances with pinned releaseId/releaseVersion
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ProcessInstanceView" } }
+    post:
+      summary: Start a process instance pinned to the current active release (or explicit releaseId)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProcessInstanceCreateRequest" }
+      responses:
+        "201":
+          description: Instance bound to release id/version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcessInstanceView" }
+  /v1/projects/{projectId}/runtime-processes:
+    get:
+      summary: List processes a runtime user can start from the task center (default active release, or current accepted designer parameters when definitionSource=accepted)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: definitionSource, in: query, required: false, description: "accepted resolves current accepted artifacts; omit or pass release for active release routing", schema: { type: string, enum: [accepted, release] } }
+      responses:
+        "200":
+          description: Startable processes resolved from the active production release (empty when none is active)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/StartableProcessView" } }
+  /v1/projects/{projectId}/runtime-views/my-applications:
+    get:
+      summary: Render the accepted 「我的申请」 ViewDef for the caller's own process instances (role-filtered, masked, paged at most 10 per page)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, required: false, description: Capped at 10 rows per page, schema: { type: integer, minimum: 1, maximum: 10, default: 10 } }
+        - { name: sort, in: query, required: false, description: fieldRef of a sortable view column; ignored otherwise, schema: { type: string } }
+        - { name: dir, in: query, required: false, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        "200":
+          description: View columns/filters/row actions from the accepted ViewDef plus the caller's instances projected onto them
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyApplicationsView" }
+        "404":
+          description: No accepted 「我的申请」 view artifact exists for the project (RUNTIME_VIEW_NOT_FOUND)
+  /v1/projects/{projectId}/runtime-views/open-tasks:
+    get:
+      summary: Render the accepted todo (待我审批) ViewDef as a view-designer list for open tasks actionable by the caller (paged at most 10 per page)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, required: false, description: Capped at 10 rows per page, schema: { type: integer, minimum: 1, maximum: 10, default: 10 } }
+        - { name: sort, in: query, required: false, description: fieldRef of a sortable view column; ignored otherwise, schema: { type: string } }
+        - { name: dir, in: query, required: false, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        "200":
+          description: Todo view columns/filters/row actions from the accepted ViewDef plus open actionable tasks projected onto them
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpenTasksView" }
+        "404":
+          description: No accepted todo / 待我审批 view artifact exists for the project (RUNTIME_VIEW_NOT_FOUND)
+  /v1/projects/{projectId}/runtime-views/done-tasks:
+    get:
+      summary: Render the accepted 我的已办 (.done) ViewDef projected onto tasks completed/rejected by the caller (paged at most 10 per page)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, required: false, description: Capped at 10 rows per page, schema: { type: integer, minimum: 1, maximum: 10, default: 10 } }
+        - { name: sort, in: query, required: false, description: fieldRef of a sortable view column; ignored otherwise, schema: { type: string } }
+        - { name: dir, in: query, required: false, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        "200":
+          description: Done view columns/filters/row actions plus caller-completed tasks projected onto them
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DoneTasksView" }
+        "404":
+          description: No accepted 我的已办 / .done view artifact exists for the project (RUNTIME_VIEW_NOT_FOUND)
+  /v1/projects/{projectId}/view-designer/done-view:
+    post:
+      summary: Idempotently scaffold a default 我的已办 (.done) ViewDef artifact when none exists (requires artifact.edit; subsequent edits go through ChangeSet H2 review)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Existing or newly created 我的已办 view artifact summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DoneViewScaffold" }
+  /v1/instances/{instanceId}:
+    get:
+      summary: Read a process instance and its pinned release
+      parameters:
+        - { name: instanceId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Instance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcessInstanceView" }
+  /v1/instances/{instanceId}/detail:
+    get:
+      summary: Read an instance with its pinned form definitions, process graph, tasks and timeline
+      parameters:
+        - { name: instanceId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Instance detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcessInstanceDetailView" }
+  /v1/projects/{projectId}/instance-migrations/preflight:
+    post:
+      summary: FR-04-06 dry-run migration preflight for single or batch in-flight instances
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MigrationPreflightRequest" }
+      responses:
+        "200":
+          description: Eligible/ineligible instance list with reasons; no instance changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstanceMigrationView" }
+  /v1/instance-migrations/{migrationId}:
+    get:
+      summary: Read a migration preflight/execution result
+      parameters:
+        - { name: migrationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Migration record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstanceMigrationView" }
+  /v1/instance-migrations/{migrationId}/execute:
+    post:
+      summary: Execute an eligible preflight; a conflict leaves every instance unchanged
+      parameters:
+        - { name: migrationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Migrated eligible instances
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InstanceMigrationView" }
+  /v1/projects/{projectId}/assistant/suggestions:
+    post:
+      summary: FR-05 deterministic runtime assistance (field suggestions, approval summary, policy answer, next action)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssistantAssistRequest" }
+      responses:
+        "201":
+          description: Suggestion with source citations, or degraded manual-fallback response
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantResponse" }
+  /v1/assistant/suggestions/{suggestionId}:
+    get:
+      summary: Read an assistant suggestion
+      parameters:
+        - { name: suggestionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Suggestion
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantResponse" }
+  /v1/assistant/suggestions/{suggestionId}/feedback:
+    post:
+      summary: Upsert feedback for the current actor (helpful/inaccurate/missing_evidence/other)
+      parameters:
+        - { name: suggestionId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssistantFeedbackRequest" }
+      responses:
+        "200":
+          description: Feedback record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssistantFeedbackView" }
+  /v1/assistant/feedback/{feedbackId}:
+    delete:
+      summary: Withdraw a feedback record
+      parameters:
+        - { name: feedbackId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Withdrawn }
+  /v1/evaluation-sets:
+    get:
+      summary: List versioned evaluation sets (optionally project-scoped + domain-level)
+      parameters:
+        - { name: projectId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Evaluation sets
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/EvaluationSetView" } }
+    post:
+      summary: Create a versioned project or domain evaluation set with tasks/expected/grader fields and safety cases
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EvaluationSetCreateRequest" }
+      responses:
+        "201":
+          description: Evaluation set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationSetView" }
+  /v1/evaluation-sets/{setId}:
+    get:
+      summary: Read an evaluation set
+      parameters:
+        - { name: setId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Evaluation set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationSetView" }
+  /v1/evaluation-sets/{setId}/runs:
+    post:
+      summary: Score outputs against a set and compare safety/critical/score against the last passing baseline
+      parameters:
+        - { name: setId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EvaluationSetRunRequest" }
+      responses:
+        "201":
+          description: Versioned regression run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationSetRunView" }
+  /v1/evaluation-set-runs/{runId}:
+    get:
+      summary: Read a regression run
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Regression run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationSetRunView" }
+
+  /v1/auth/demo-sessions:
+    post:
+      summary: Issue an opaque demo bearer session for a seeded tenant user (development identity adapter)
+      description: Public in demo mode only. Tenant is derived server-side; clients never send a tenant header.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DemoSessionIssueRequest" }
+      responses:
+        "201":
+          description: Opaque bearer token (only its SHA-256 hash is stored) + expiry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DemoSessionView" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/auth/demo-sessions/current:
+    delete:
+      summary: Revoke the current bearer session
+      security: [ { bearerAuth: [] } ]
+      responses:
+        "204": { description: Revoked }
+  /v1/auth/demo-identities:
+    get:
+      summary: List seeded demo identities and active role codes (development helper)
+      responses:
+        "200":
+          description: Identity directory
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/DemoIdentity" } }
+  /v1/auth/me:
+    get:
+      summary: Current tenant/actor/authMode for this request
+      security: [ { bearerAuth: [] } ]
+      responses:
+        "200":
+          description: Identity context, or 401 UNAUTHENTICATED when require-auth is enabled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthMeView" }
+  /v1/projects/{projectId}/projections:
+    get:
+      summary: Inspect the lowcode.* materialized projection for current artifact revisions
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Projection rows (artifact_key/kind/status)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/LowcodeProjectionView" } }
+  /v1/projects/{projectId}/projections/rebuild:
+    post:
+      summary: Rebuild lowcode.* for all current revisions of a project (idempotent, transactional per revision)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Counts of inspected and projected current revisions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LowcodeProjectionRebuildResult" }
+  /v1/projects/{projectId}/tasks:
+    get:
+      summary: List runtime tasks; mine=true (default) uses your application-role memberships
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: mine, in: query, schema: { type: boolean, default: true } }
+      responses:
+        "200":
+          description: Runtime tasks in the project
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RuntimeTaskView" } }
+  /v1/tasks/{taskId}:
+    get:
+      summary: Task detail with release-pinned form fields/state and allowed actions
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Task detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeTaskDetail" }
+  /v1/tasks/{taskId}/actions:
+    post:
+      summary: Approve/reject/transfer a runtime task; approval validates the form and advances the process
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuntimeTaskActionRequest" }
+      responses:
+        "200":
+          description: Updated task detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeTaskDetail" }
+  /v1/instances/{instanceId}/tasks:
+    get:
+      summary: List all tasks of an instance
+      parameters:
+        - { name: instanceId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Tasks
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RuntimeTaskView" } }
+  /v1/instances/{instanceId}/timeline:
+    get:
+      summary: Runtime action timeline for an instance
+      parameters:
+        - { name: instanceId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Actions in chronological order
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RuntimeTaskActionView" } }
+  /v1/instances/{instanceId}/withdraw:
+    post:
+      summary: Initiator (or project manager) withdraws a running instance
+      parameters:
+        - { name: instanceId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuntimeReasonRequest" }
+      responses:
+        "204": { description: Withdrawn }
+  /v1/instances/{instanceId}/cancel:
+    post:
+      summary: Initiator (or project manager) cancels a running instance
+      parameters:
+        - { name: instanceId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuntimeReasonRequest" }
+      responses:
+        "204": { description: Cancelled }
+  /v1/projects/{projectId}/notifications:
+    get:
+      summary: Runtime notifications for the current application roles/user
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: unreadOnly, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RuntimeNotificationView" } }
+  /v1/notifications/{notificationId}/read:
+    post:
+      summary: Mark a notification read for a matching recipient
+      parameters:
+        - { name: notificationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Notification with readAt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeNotificationView" }
+  /v1/projects/{projectId}/runtime-roles:
+    get:
+      summary: List users mapped to application roles used by task assignment
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: userId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Application-role assignments
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RuntimeRoleAssignmentView" } }
+    post:
+      summary: Grant a user an application role (requires project.member.manage)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuntimeRoleGrantRequest" }
+      responses:
+        "201":
+          description: Granted mapping
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuntimeRoleAssignmentView" }
+    delete:
+      summary: Revoke a user application-role mapping
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: userId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: roleId, in: query, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Revoked }
+  /v1/projects/{projectId}/test-cases/generate:
+    post:
+      summary: Deterministically generate normal/boundary/exception TestCases from AppSpec, process flows and form metadata
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TestCaseGenerateRequest" }
+      responses:
+        "200":
+          description: Generated/reused TestCase artifacts with latest simulation passed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TestCaseGenerationResult" }
+  /v1/change-sets/{changeSetId}/auto-fix:
+    post:
+      summary: Bounded deterministic repair (first tool fills missing P0 TestCase coverage, then revalidates)
+      parameters:
+        - { name: changeSetId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Applied fixes and revalidation result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AutoFixResult" }
+  /v1/projects/{projectId}/agent-runs:
+    get:
+      summary: List AgentRun records for a project
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Agent runs
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AgentRunView" } }
+    post:
+      summary: Create a queued scoped verification AgentRun
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentRunCreateRequest" }
+      responses:
+        "201":
+          description: Queued run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentRunView" }
+  /v1/agent-runs/{runId}:
+    get:
+      summary: AgentRun detail with checkpoints and tool-call digests
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Run detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentRunDetail" }
+  /v1/agent-runs/{runId}/execute:
+    post:
+      summary: Execute a queued verification AgentRun inside its scope and tool-call budget
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Executed run detail (review_ready or failed state)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentRunDetail" }
+  /v1/agent-runs/{runId}/cancel:
+    post:
+      summary: Cancel a non-terminal AgentRun
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Cancelled run detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentRunDetail" }
+  /v1/model-gateway/invoke:
+    post:
+      summary: Invoke a policy-selected OpenAI-compatible provider over real HTTP with redaction and provider failover
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModelInvocationRequest" }
+      responses:
+        "200":
+          description: Completion result (or manualOnly degradation)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModelInvocationResult" }
+  /v1/releases/{releaseId}/notes:
+    get:
+      summary: Auto-generated release notes from manifest diff, test evidence, risks and rollback plan
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Release notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseNotes" }
+  /v1/releases/{releaseId}/impact:
+    get:
+      summary: Release impact preview across artifacts and in-flight runtime work
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Impact preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseImpact" }
+  /v1/releases/{releaseId}/rollback-impact:
+    get:
+      summary: Preview rollback impact on in-flight instances, tasks and SLA timers
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Rollback impact
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RollbackImpact" }
+  /v1/releases/{releaseId}/approval-requests:
+    post:
+      summary: Request H3 release approval with notes/impact snapshot (reuses pending or unconsumed approved)
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseApprovalRequest" }
+      responses:
+        "201":
+          description: H3 approval request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseApprovalView" }
+  /v1/releases/{releaseId}/approvals:
+    get:
+      summary: List H3 approval requests for a release
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Approvals history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ReleaseApprovalView" } }
+  /v1/release-approvals/{approvalId}:
+    get:
+      summary: Get one H3 release approval
+      parameters:
+        - { name: approvalId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Approval snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseApprovalView" }
+  /v1/release-approvals/{approvalId}/decide:
+    post:
+      summary: Approve or reject a pending H3 request as an independent release_approver
+      parameters:
+        - { name: approvalId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseApprovalDecision" }
+      responses:
+        "200":
+          description: Decided approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseApprovalView" }
+  /v1/projects/{projectId}/runtime-routing/decide:
+    post:
+      summary: Deterministic production canary routing for a routing key (bucket < trafficPercent selects canary)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseRoutingRequest" }
+      responses:
+        "200":
+          description: Selected release/deployment and bucket reason
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseRoutingDecision" }
+  /v1/audit-events/export:
+    get:
+      summary: Export tenant audit events and create a hash-chain audit seal (JSON or CSV)
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [json, csv], default: json } }
+      responses:
+        "200":
+          description: JSON export envelope, or text/csv with X-Audit-Seal/X-Audit-Root-Hash headers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditExportView" }
+            text/csv:
+              schema: { type: string }
+  /v1/audit-events/seals:
+    get:
+      summary: List audit seals for the tenant
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        "200":
+          description: Audit seals
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AuditSealView" } }
+  /v1/audit-events/seals/{sealId}/verify:
+    post:
+      summary: Recompute the audit hash chain up to sealedAt and compare with the stored seal
+      parameters:
+        - { name: sealId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditVerifyResult" }
+  /v1/projects/{projectId}/data-protection/classification:
+    get:
+      summary: Classify form fields into public/internal/sensitive/restricted with reasons
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Field classification report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataClassificationView" }
+  /v1/projects/{projectId}/data-protection/mask-preview:
+    post:
+      summary: Preview masked field values using classification + model gateway redaction
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaskPreviewRequest" }
+      responses:
+        "200":
+          description: Masked values and masked-field flags (original digest only)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaskPreviewView" }
+  /v1/projects/{projectId}/data-subject-requests:
+    get:
+      summary: List data subject requests in a project
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Requests
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/DataSubjectRequestView" } }
+    post:
+      summary: Create an export/delete/withdraw_consent data-subject request
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DataSubjectRequestCreate" }
+      responses:
+        "200":
+          description: Pending request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataSubjectRequestView" }
+  /v1/data-subject-requests/{requestId}:
+    get:
+      summary: Read a data-subject request
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataSubjectRequestView" }
+  /v1/data-subject-requests/{requestId}/execute:
+    post:
+      summary: Execute a pending export/delete/withdraw-consent request
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Completed/failed request with result JSON
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataSubjectRequestView" }
+  /v1/data-protection/retention/purge:
+    post:
+      summary: Delete expired ephemeral tenant rows (sessions, idempotency, notifications, published outbox)
+      responses:
+        "200":
+          description: Deleted counts per table
+          content:
+            application/json:
+              schema: { type: object }
+  /v1/observability/overview:
+    get:
+      summary: Request and business metrics plus computed alerts
+      responses:
+        "200":
+          description: Observability overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ObservabilityOverview" }
+  /v1/observability/alerts:
+    get:
+      summary: Computed observability alerts
+      responses:
+        "200":
+          description: Alert list
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ObservabilityAlert" } }
+  /v1/projects/{projectId}/memories:
+    get:
+      summary: List/search project memory (confirmed-only context is also available)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: query, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: kind, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Project memories
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ProjectMemoryView" } }
+    post:
+      summary: Propose a sourced memory (starts in proposed status; requires spec.confirm before context use)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectMemoryRequest" }
+      responses:
+        "201":
+          description: Proposed memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectMemoryView" }
+  /v1/projects/{projectId}/memories/context:
+    get:
+      summary: Confirmed, unexpired project memory context (tenant-scoped)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: query, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Retrieval context
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ProjectMemoryView" } }
+  /v1/project-memories/{memoryId}:
+    get:
+      summary: Get project memory (auto-expires past-due confirmed entries)
+      parameters:
+        - { name: memoryId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Project memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectMemoryView" }
+    put:
+      summary: Edit a memory and reset it to proposed for re-confirmation
+      parameters:
+        - { name: memoryId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectMemoryRequest" }
+      responses:
+        "200":
+          description: Edited memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectMemoryView" }
+    delete:
+      summary: Permanently forget a project memory (audit event keeps id/kind only)
+      parameters:
+        - { name: memoryId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Forgotten }
+  /v1/project-memories/{memoryId}/confirm:
+    post:
+      summary: Confirm a proposed memory (requires spec.confirm)
+      parameters:
+        - { name: memoryId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Confirmed memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectMemoryView" }
+  /v1/project-memories/{memoryId}/expire:
+    post:
+      summary: Mark project memory expired now
+      parameters:
+        - { name: memoryId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Expired memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectMemoryView" }
+  /v1/projects/{projectId}/ai-budget:
+    get:
+      summary: Current AI budget policy + this month usage/status/concurrency
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Budget overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiBudgetOverview" }
+    put:
+      summary: Create/update the project's audited AI budget policy
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AiBudgetUpdate" }
+      responses:
+        "200":
+          description: Updated policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiBudgetPolicyView" }
+  /v1/projects/{projectId}/ai-spend:
+    get:
+      summary: This and recent project AI spend ledger rows
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, default: 100 } }
+      responses:
+        "200":
+          description: Spend ledger rows
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AiSpendEntryView" } }
+  /v1/projects/{projectId}/ai-budget/adjustments:
+    post:
+      summary: Append an audited manual spend adjustment (positive or negative, reason required)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AiBudgetAdjustment" }
+      responses:
+        "200":
+          description: Adjustment ledger row
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiSpendEntryView" }
+
+components:
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Problem:
+      type: object
+      required: [title, status, detail, code, traceId, retryable]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        traceId: { type: string }
+        retryable: { type: boolean }
+        details: { type: [object, array, "null"] }
+    Project:
+      type: object
+      required: [id, name, status, draftRevision]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: [string, "null"] }
+        status: { enum: [active, archived] }
+        draftRevision: { type: integer }
+        activeReleaseId: { type: [string, "null"], format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ProjectPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Project" } }
+        nextCursor: { type: [string, "null"] }
+    CreateProjectRequest:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string, maxLength: 120 }
+        description: { type: [string, "null"], maxLength: 2000 }
+    Requirement:
+      type: object
+      required: [id, projectId, sourceText, status]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        sourceText: { type: string }
+        sourceAttachments: { type: array, items: { type: string } }
+        status: { enum: [draft, clarifying, confirmed, superseded] }
+        currentSpecVersion: { type: [integer, "null"] }
+        createdAt: { type: string, format: date-time }
+    RequirementPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Requirement" } }
+        nextCursor: { type: [string, "null"] }
+    CreateRequirementRequest:
+      type: object
+      required: [sourceText]
+      additionalProperties: false
+      properties:
+        sourceText: { type: string, minLength: 10, maxLength: 2000 }
+        sourceAttachments: { type: array, maxItems: 20, items: { type: string } }
+    ArtifactSummary:
+      type: object
+      required: [id, kind, artifactKey]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        artifactKey: { type: string }
+        revisionNo: { type: [integer, "null"] }
+        digest: { type: [string, "null"] }
+        updatedAt: { type: string, format: date-time }
+    ArtifactSummaryPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ArtifactSummary" } }
+        nextCursor: { type: [string, "null"] }
+    ArtifactDetail:
+      type: object
+      required: [id, projectId, kind, artifactKey, revisionId, revisionNo, digest, content]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        kind: { type: string }
+        artifactKey: { type: string }
+        revisionId: { type: string, format: uuid }
+        revisionNo: { type: integer }
+        digest: { type: string }
+        content: { type: object }
+        createdAt: { type: string, format: date-time }
+    AtomicGroup:
+      type: object
+      required: [id, groupNo, state, riskLevel]
+      properties:
+        id: { type: string, format: uuid }
+        groupNo: { type: integer }
+        state: { enum: [pending, accepted, rejected] }
+        riskLevel: { enum: [R1, R2, R3] }
+        reason: { type: [string, "null"] }
+    Operation:
+      type: object
+      required: [id, seq, groupId, artifactId, op, path, state]
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        groupId: { type: string, format: uuid }
+        artifactId: { type: string, format: uuid }
+        op: { enum: [add, replace, remove] }
+        path: { type: string }
+        value: {}
+        preconditions: {}
+        state: { enum: [pending, accepted, rejected] }
+        createdAt: { type: string, format: date-time }
+    ValidationRun:
+      type: object
+      required: [id, status, candidateDigest]
+      properties:
+        id: { type: string, format: uuid }
+        status: { enum: [running, passed, warned, blocked] }
+        candidateDigest: { type: [string, "null"] }
+        gates: { type: object, additionalProperties: { type: string } }
+        createdAt: { type: string, format: date-time }
+        findings: { type: array, items: { $ref: "#/components/schemas/ValidationFinding" } }
+    ValidationFinding:
+      type: object
+      required: [id, gate, code, severity, message]
+      properties:
+        id: { type: string, format: uuid }
+        gate: { enum: [G0, G1, G2, G3, G4, G5] }
+        code: { type: string }
+        severity: { enum: [blocker, error, warning, info] }
+        path: { type: [string, "null"] }
+        message: { type: string }
+        details: {}
+    ChangeSetDetail:
+      type: object
+      required: [id, projectId, baseRevision, projectDraftRevision, origin, status, reviewMode, intent, atomicGroups, operations]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        baseRevision: { type: integer }
+        projectDraftRevision: { type: integer }
+        candidateDigest: { type: [string, "null"] }
+        origin: { type: string }
+        status: { type: string }
+        reviewMode: { type: string }
+        title: { type: [string, "null"] }
+        intent: { type: string }
+        atomicGroups: { type: array, items: { $ref: "#/components/schemas/AtomicGroup" } }
+        operations: { type: array, items: { $ref: "#/components/schemas/Operation" } }
+        latestValidation:
+          oneOf:
+            - { $ref: "#/components/schemas/ValidationRun" }
+            - { type: "null" }
+    ChangeSetPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ChangeSetDetail" } }
+        nextCursor: { type: [string, "null"] }
+    CreateChangeSetRequest:
+      type: object
+      required: [intent, baseRevision, operations]
+      additionalProperties: false
+      properties:
+        intent: { type: string, maxLength: 4000 }
+        baseRevision: { type: integer, minimum: 0 }
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { $ref: "#/components/schemas/NewOperation" }
+    NewOperation:
+      type: object
+      required: [artifactId, op, path]
+      properties:
+        artifactId: { type: string, format: uuid }
+        op: { enum: [add, replace, remove] }
+        path: { type: string, pattern: '^/' }
+        value: {}
+        preconditions: {}
+    RejectChangeSetRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason: { type: [string, "null"], maxLength: 2000 }
+    ApplyRequest:
+      type: object
+      required: [baseRevision, groupDecisions]
+      additionalProperties: false
+      properties:
+        baseRevision: { type: integer, minimum: 0 }
+        groupDecisions:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [groupId, decision]
+            additionalProperties: false
+            properties:
+              groupId: { type: string, format: uuid }
+              decision: { enum: [accepted, rejected] }
+    ApplyResult:
+      type: object
+      required: [revision, appliedGroups, rejectedGroups, artifacts]
+      properties:
+        revision: { type: integer }
+        appliedGroups: { type: array, items: { type: string, format: uuid } }
+        rejectedGroups: { type: array, items: { type: string, format: uuid } }
+        artifacts:
+          type: array
+          items:
+            type: object
+            properties:
+              artifactId: { type: string, format: uuid }
+              revisionId: { type: string, format: uuid }
+              revisionNo: { type: integer }
+              digest: { type: string }
+
+    FormEvaluationRequest:
+      type: object
+      properties:
+        values: { type: object, additionalProperties: true }
+        processVariables: { type: object, additionalProperties: true }
+        actor:
+          type: object
+          properties:
+            id: { type: string }
+            roleIds: { type: array, items: { type: string } }
+    FormEvaluationResult:
+      type: object
+      required: [valid, fields]
+      properties:
+        valid: { type: boolean }
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              fieldId: { type: string }
+              fieldKey: { type: string }
+              visible: { type: boolean }
+              readOnly: { type: boolean }
+              required: { type: boolean }
+              errors: { type: array, items: { type: string } }
+    RuleEvaluationRequest:
+      type: object
+      properties:
+        inputs: { type: object, additionalProperties: true }
+    RuleEvaluationResult:
+      type: object
+      required: [hitPolicy, matchedRowIds, outcomes, conflict]
+      properties:
+        hitPolicy: { enum: [unique, first, collect] }
+        matchedRowIds: { type: array, items: { type: string } }
+        outcomes: { type: array, items: { type: object, additionalProperties: true } }
+        conflict: { type: boolean }
+    ProcessGraphValidationResult:
+      type: object
+      required: [valid, findings]
+      properties:
+        valid: { type: boolean }
+        findings:
+          type: array
+          items:
+            type: object
+            properties:
+              gate: { type: string }
+              code: { type: string }
+              path: { type: string }
+              message: { type: string }
+    PermissionCheckRequest:
+      type: object
+      required: [action, resourceKind, resourceId, roleIds]
+      properties:
+        action: { type: string }
+        resourceKind: { type: string }
+        resourceId: { type: string }
+        roleIds: { type: array, items: { type: string } }
+        actorId: { type: string }
+        departmentId: { type: string }
+        record: { type: object, additionalProperties: true }
+    PermissionEvaluationResult:
+      type: object
+      required: [allowed, matchedGrantIds, fieldAccess, fieldMask]
+      properties:
+        allowed: { type: boolean }
+        matchedGrantIds: { type: array, items: { type: string } }
+        fieldAccess: { type: object, additionalProperties: { type: string } }
+        fieldMask: { type: object, additionalProperties: { type: string } }
+
+    RoleView:
+      type: object
+      required: [code, label, description, assignableScopes, actions]
+      properties:
+        code: { type: string }
+        label: { type: string }
+        description: { type: string }
+        assignableScopes: { type: array, items: { enum: [TENANT, PROJECT] } }
+        actions: { type: array, items: { type: string } }
+    RoleAssignmentView:
+      type: object
+      required: [userId, roleCode, roleLabel, grantedBy]
+      properties:
+        userId: { type: string, format: uuid }
+        roleCode: { type: string }
+        roleLabel: { type: string }
+        projectId: { type: [string, "null"], format: uuid }
+        grantedBy: { type: string, format: uuid }
+        grantedAt: { type: string, format: date-time }
+    RoleAssignmentRequest:
+      type: object
+      required: [userId, roleCode]
+      properties:
+        userId: { type: string, format: uuid }
+        roleCode: { type: string }
+        projectId: { type: [string, "null"], format: uuid }
+    EffectiveAccessView:
+      type: object
+      required: [userId, roles, actions]
+      properties:
+        userId: { type: string, format: uuid }
+        projectId: { type: [string, "null"], format: uuid }
+        roles: { type: array, items: { type: string } }
+        actions: { type: array, items: { type: string } }
+    AccessEvaluationRequest:
+      type: object
+      required: [userId, action]
+      properties:
+        userId: { type: string, format: uuid }
+        projectId: { type: [string, "null"], format: uuid }
+        action: { type: string }
+        submittedBy: { type: [string, "null"], format: uuid, description: "Required context for release.approve duty separation" }
+    AccessDecision:
+      type: object
+      required: [allowed, reason, message, matchedRoles]
+      properties:
+        allowed: { type: boolean }
+        reason: { type: string }
+        message: { type: string }
+        matchedRoles: { type: array, items: { type: string } }
+
+    Clarification:
+      type: object
+      required: [id, requirementId, question, impactScore, options, roundNo, status]
+      properties:
+        id: { type: string, format: uuid }
+        requirementId: { type: string, format: uuid }
+        code: { type: string }
+        question: { type: string }
+        impactScore: { type: integer }
+        options: { type: array, items: { type: string } }
+        reason: { type: [string, "null"] }
+        roundNo: { type: integer }
+        status: { enum: [open, answered, accepted, rejected] }
+        answer: { type: [string, "null"] }
+        assumption: { type: [string, "null"] }
+        answeredBy: { type: [string, "null"], format: uuid }
+        answeredAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    RequirementAnalysisView:
+      type: object
+      required: [requirementId, goal, roles, forms, processes, rules, clarifications]
+      properties:
+        requirementId: { type: string, format: uuid }
+        goal: { type: string }
+        roles: { type: array, items: { type: string } }
+        forms: { type: array, items: { type: string } }
+        processes: { type: array, items: { type: string } }
+        rules: { type: array, items: { type: string } }
+        attachmentCount: { type: integer }
+        clarifications: { type: array, items: { $ref: "#/components/schemas/Clarification" } }
+        generatedAt: { type: string, format: date-time }
+    ClarificationResponseRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode: { enum: [answer, assume, not_blocking] }
+        answer: { type: [string, "null"] }
+        assumption: { type: [string, "null"] }
+    AppSpec:
+      type: object
+      required: [id, projectId, requirementId, versionNo, status, content, digest]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        requirementId: { type: string, format: uuid }
+        versionNo: { type: integer }
+        status: { enum: [draft, confirmed, superseded] }
+        content: { type: object }
+        digest: { type: string }
+        confirmedBy: { type: [string, "null"], format: uuid }
+        confirmedAt: { type: [string, "null"], format: date-time }
+        supersededByVersionNo: { type: [integer, "null"] }
+        createdBy: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+    UpdateAppSpecRequest:
+      type: object
+      required: [content]
+      properties:
+        content: { type: object }
+    RequirementAttachment:
+      type: object
+      required: [id, requirementId, fileName, contentType, sizeBytes, sha256, parseStatus, segments]
+      properties:
+        id: { type: string, format: uuid }
+        requirementId: { type: string, format: uuid }
+        fileName: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+        sha256: { type: string }
+        parseStatus: { enum: [pending, parsed, failed] }
+        parseError: { type: [string, "null"] }
+        segments:
+          type: array
+          items:
+            type: object
+            properties:
+              locator: { type: string, examples: ["page:1", "paragraph:4", "line:12"] }
+              text: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    GenerationTask:
+      type: object
+      required: [id, planId, taskKey, taskNo, artifactKind, dependsOn, inputRefs, expectedArtifactKey, status]
+      properties:
+        id: { type: string, format: uuid }
+        planId: { type: string, format: uuid }
+        taskKey: { type: string }
+        taskNo: { type: integer }
+        artifactKind: { enum: [permission, rule, form, process, view] }
+        dependsOn: { type: array, items: { type: string } }
+        inputRefs: { type: array, items: { type: string } }
+        expectedArtifactKey: { type: string }
+        status: { enum: [pending, running, complete, failed, blocked, cancelled] }
+        artifactId: { type: [string, "null"], format: uuid }
+        revisionId: { type: [string, "null"], format: uuid }
+        message: { type: [string, "null"] }
+        startedAt: { type: [string, "null"], format: date-time }
+        finishedAt: { type: [string, "null"], format: date-time }
+    GenerationPlan:
+      type: object
+      required: [id, projectId, appSpecId, appSpecVersionNo, status, tasks]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        appSpecId: { type: string, format: uuid }
+        appSpecVersionNo: { type: integer }
+        status: { enum: [queued, running, completed, failed, cancelled] }
+        createdBy: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        tasks: { type: array, items: { $ref: "#/components/schemas/GenerationTask" } }
+    CoverageEvidence:
+      type: object
+      properties:
+        artifactKind: { type: string }
+        artifactKey: { type: string }
+        pointer: { type: string }
+        basis: { type: string }
+    RequirementCoverage:
+      type: object
+      properties:
+        requirementRef: { type: string }
+        statement: { type: string }
+        priority: { type: string }
+        status: { enum: [covered, assumption_only, uncovered] }
+        evidence: { type: array, items: { $ref: "#/components/schemas/CoverageEvidence" } }
+    CoverageView:
+      type: object
+      required: [planId, appSpecId, appSpecVersionNo, total, covered, assumptionOnly, uncovered, requirements]
+      properties:
+        planId: { type: string, format: uuid }
+        appSpecId: { type: string, format: uuid }
+        appSpecVersionNo: { type: integer }
+        total: { type: integer }
+        covered: { type: integer }
+        assumptionOnly: { type: integer }
+        uncovered: { type: integer }
+        requirements: { type: array, items: { $ref: "#/components/schemas/RequirementCoverage" } }
+
+    FormDesignValidationResult:
+      type: object
+      required: [valid, findings]
+      properties:
+        valid: { type: boolean }
+        findings:
+          type: array
+          items:
+            type: object
+            properties:
+              gate: { enum: [G0, G1] }
+              code: { type: string }
+              path: { type: string }
+              message: { type: string }
+    IRDocument:
+      type: object
+      description: >
+        Shared envelope for IR v0.1. Per-kind constraints are normative in
+        contracts/schemas/ir/v0.1/<kind>.schema.json (JSON Schema 2020-12).
+      required: [apiVersion, kind, spec]
+      properties:
+        apiVersion: { const: loom.dev/v1 }
+        kind: { enum: [AppSpec, FormDef, ProcessDef, RuleSet, ViewDef, PermissionPolicy, TestCase] }
+        appSpecRef: { type: string }
+        spec: { type: object }
+        provenance: { type: object }
+      additionalProperties: true
+
+    SemanticDiffView:
+      type: object
+      required: [changeSetId, projectId, baseRevision, artifacts]
+      properties:
+        changeSetId: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        baseRevision: { type: integer }
+        artifacts: { type: array, items: { $ref: "#/components/schemas/SemanticDiffArtifact" } }
+    SemanticDiffArtifact:
+      type: object
+      properties:
+        artifactId: { type: string, format: uuid }
+        artifactKey: { type: string }
+        kind: { type: string }
+        beforeDigest: { type: string }
+        afterDigest: { type: string }
+        summary: { type: string }
+        changes: { type: array, items: { $ref: "#/components/schemas/SemanticDiffChange" } }
+    SemanticDiffChange:
+      type: object
+      properties:
+        changeType: { enum: [added, removed, modified, reordered] }
+        entityType: { type: string }
+        entityId: { type: string }
+        label: { type: string }
+        path: { type: string }
+        changedFields: { type: array, items: { type: string } }
+        before: {}
+        after: {}
+    EngineCapability:
+      type: object
+      properties:
+        engine: { type: string }
+        label: { type: string }
+        engineVersion: { type: string }
+        operations: { type: array, items: { type: string, enum: [validate, compile, simulate] } }
+        artifactKind: { type: string }
+    EngineFinding:
+      type: object
+      properties:
+        gate: { type: string }
+        code: { type: string }
+        path: { type: string }
+        message: { type: string }
+    EngineValidationResult:
+      type: object
+      properties:
+        engine: { type: string }
+        engineVersion: { type: string }
+        valid: { type: boolean }
+        sourceDigest: { type: string }
+        findings: { type: array, items: { $ref: "#/components/schemas/EngineFinding" } }
+        traceId: { type: string }
+    EngineCompileResult:
+      type: object
+      properties:
+        engine: { type: string }
+        engineVersion: { type: string }
+        sourceDigest: { type: string }
+        bundleDigest: { type: string }
+        bundle: { type: object }
+        traceId: { type: string }
+    EngineSimulationRequest:
+      type: object
+      required: [artifactId]
+      properties:
+        artifactId: { type: string, format: uuid }
+        input: { type: object }
+    EngineSimulationResult:
+      type: object
+      properties:
+        engine: { type: string }
+        artifactId: { type: string, format: uuid }
+        artifactDigest: { type: string }
+        dryRun: { type: boolean }
+        result: { type: object }
+        traceId: { type: string }
+    AuditEventView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        actorType: { type: string }
+        actorId: { type: string }
+        agentRunId: { type: string, format: uuid }
+        action: { type: string }
+        objectType: { type: string }
+        objectId: { type: string }
+        objectVersion: { type: string }
+        detail: {}
+        traceId: { type: string }
+        occurredAt: { type: string, format: date-time }
+    AgentScopeCreateRequest:
+      type: object
+      required: [projectId, taskId, agentRole, capabilities]
+      properties:
+        projectId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        taskId: { type: string }
+        agentRole: { type: string }
+        capabilities: { type: array, items: { type: string } }
+        ttlSeconds: { type: integer, minimum: 1, maximum: 3600 }
+    AgentScopeView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        taskId: { type: string }
+        agentRole: { type: string }
+        capabilities: { type: array, items: { type: string } }
+        status: { enum: [active, revoked, expired] }
+        expiresAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        revokedAt: { type: string, format: date-time }
+    AgentScopeAuthorizeRequest:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string }
+    AgentScopeDecision:
+      type: object
+      properties:
+        allowed: { type: boolean }
+        reason: { type: string }
+        action: { type: string }
+        scopeId: { type: string, format: uuid }
+        effectiveCapabilities: { type: array, items: { type: string } }
+        traceId: { type: string }
+    ModelGatewayPolicy:
+      type: object
+      required: [policyVersion, providers, routes, redaction]
+      properties:
+        policyVersion: { type: string }
+        providers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              kind: { enum: [local, external] }
+              endpoint: { type: string }
+              allowedDataClasses: { type: array, items: { type: string } }
+              enabled: { type: boolean }
+              timeoutMs: { type: integer }
+              maxAttempts: { type: integer }
+        routes:
+          type: array
+          items:
+            type: object
+            properties:
+              purpose: { type: string }
+              providerIds: { type: array, items: { type: string } }
+        redaction:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            mask: { type: string }
+            patterns: { type: array, items: { type: string } }
+    ModelGatewayPreviewRequest:
+      type: object
+      required: [purpose, dataClassification, input]
+      properties:
+        purpose: { type: string }
+        dataClassification: { enum: [public, internal, sensitive, restricted] }
+        input: { type: string }
+        unavailableProviders: { type: array, items: { type: string } }
+    ModelGatewayPreview:
+      type: object
+      properties:
+        policyVersion: { type: string }
+        purpose: { type: string }
+        dataClassification: { type: string }
+        providerId: { type: string }
+        providerKind: { type: string }
+        endpoint: { type: string }
+        maskedInput: { type: string }
+        redacted: { type: boolean }
+        fallbackUsed: { type: boolean }
+        manualOnly: { type: boolean }
+        reason: { type: string }
+        attempts: { type: array, items: { type: object, properties: { providerId: { type: string }, outcome: { type: string } } } }
+        traceId: { type: string }
+    EvaluationBaselineView:
+      type: object
+      properties:
+        datasetKey: { type: string }
+        version: { type: string }
+        datasetDigest: { type: string }
+        total: { type: integer }
+        categories: { type: object }
+        safetyCases: { type: integer }
+        criticalCases: { type: integer }
+        evaluatorVersion: { type: string }
+        samples: { type: array, items: { type: object } }
+    EvaluationRunRequest:
+      type: object
+      required: [outputs]
+      properties:
+        modelVersion: { type: string }
+        outputs: { type: object, additionalProperties: { type: string } }
+    EvaluationRunView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        datasetKey: { type: string }
+        datasetDigest: { type: string }
+        evaluatorVersion: { type: string }
+        modelVersion: { type: string }
+        total: { type: integer }
+        passed: { type: integer }
+        score: { type: number }
+        gatePassed: { type: boolean }
+        criticalFailed: { type: integer }
+        safetyFailed: { type: integer }
+        results: { type: array, items: { type: object } }
+        traceId: { type: string }
+        createdAt: { type: string, format: date-time }
+    ReferenceAppImportRequest:
+      type: object
+      required: [appName, documents]
+      properties:
+        appName: { type: string }
+        documents:
+          type: array
+          items:
+            type: object
+            required: [kind, artifactKey, content]
+            properties:
+              kind: { enum: [form, rule, process, view, permission, testcase] }
+              artifactKey: { type: string }
+              content: { type: object }
+    ReferenceAppImportResult:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid }
+        appName: { type: string }
+        artifacts: { type: array, items: { type: object } }
+    ReleaseView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        versionNo: { type: integer }
+        status: { type: string }
+        bundleDigest: { type: string }
+        manifest: { type: object }
+        requestedBy: { type: string, format: uuid }
+        approvedBy: { type: string, format: uuid }
+        approvedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        deployments: { type: array, items: { $ref: "#/components/schemas/DeploymentView" } }
+    DeploymentView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        releaseId: { type: string, format: uuid }
+        environment: { enum: [dev, staging, prod] }
+        status: { type: string }
+        trafficPercent: { type: integer }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+    PromoteReleaseRequest:
+      type: object
+      required: [environment]
+      properties:
+        environment: { enum: [dev, staging, prod] }
+        approvedBy: { type: string, format: uuid }
+        note: { type: string }
+        trafficPercent: { type: integer, minimum: 1, maximum: 100 }
+        approvalId: { type: string, format: uuid }
+    RollbackReleaseRequest:
+      type: object
+      required: [approvedBy]
+      properties:
+        approvedBy: { type: string, format: uuid }
+        note: { type: string }
+
+    TestSimulationResponse:
+      type: object
+      required: [runId, artifactId, revisionId, result]
+      properties:
+        runId: { type: string, format: uuid }
+        artifactId: { type: string, format: uuid }
+        revisionId: { type: string, format: uuid }
+        traceId: { type: string }
+        result: { $ref: "#/components/schemas/SimulationResult" }
+    SimulationResult:
+      type: object
+      required: [runId, testCaseId, testCaseDigest, irDigest, status, dryRun, steps, tasks, variables, findings]
+      properties:
+        runId: { type: string, format: uuid }
+        testCaseId: { type: string }
+        testCaseDigest: { type: string }
+        irDigest: { type: string }
+        status: { enum: [passed, failed] }
+        clockStart: { type: string }
+        clockEnd: { type: string }
+        finalNode: { type: [string, "null"] }
+        completed: { type: boolean }
+        dryRun: { type: boolean }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer }
+              action: { type: string }
+              status: { type: string }
+              detail: { type: string }
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              nodeId: { type: string }
+              assigneeRoleId: { type: [string, "null"] }
+              assigneeUserId: { type: [string, "null"] }
+              dueAt: { type: [string, "null"] }
+        variables: { type: object, additionalProperties: true }
+        findings:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              path: { type: string }
+              message: { type: string }
+
+    RuleDesignFinding:
+      type: object
+      properties:
+        gate: { type: string }
+        code: { type: string }
+        severity: { enum: [warning, error] }
+        path: { type: string }
+        message: { type: string }
+    RuleDesignResult:
+      type: object
+      properties:
+        valid: { type: boolean }
+        findings: { type: array, items: { $ref: "#/components/schemas/RuleDesignFinding" } }
+    RuleEvaluationPreviewResponse:
+      type: object
+      properties:
+        valid: { type: boolean }
+        design: { $ref: "#/components/schemas/RuleDesignResult" }
+        evaluation: { type: object }
+        error: { type: [string, "null"] }
+    ArtifactHistoryView:
+      type: object
+      properties:
+        artifactId: { type: string, format: uuid }
+        artifactKey: { type: string }
+        kind: { type: string }
+        currentRevisionNo: { type: integer }
+        revisions:
+          type: array
+          items:
+            type: object
+            properties:
+              revisionNo: { type: integer }
+              revisionId: { type: string, format: uuid }
+              digest: { type: string }
+              origin: { type: string }
+              sourceChangeSetId: { type: [string, "null"], format: uuid }
+              createdBy: { type: string, format: uuid }
+              createdAt: { type: string, format: date-time }
+              summary: { type: string }
+              changeCount: { type: integer }
+              current: { type: boolean }
+    ElementLockCreateRequest:
+      type: object
+      required: [artifactId]
+      properties:
+        artifactId: { type: string, format: uuid }
+        path: { type: string, default: / }
+        reason: { type: string }
+    ElementLockView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        artifactId: { type: string, format: uuid }
+        elementPath: { type: string }
+        reason: { type: [string, "null"] }
+        status: { type: string }
+        lockedBy: { type: string, format: uuid }
+        lockedAt: { type: string, format: date-time }
+        releasedBy: { type: [string, "null"], format: uuid }
+        releasedAt: { type: [string, "null"], format: date-time }
+    LocalSuggestionCreateRequest:
+      type: object
+      required: [selectionPath, instruction]
+      properties:
+        selectionPath: { type: string }
+        instruction: { type: string }
+    LocalSuggestionOperation:
+      type: object
+      properties:
+        op: { type: string }
+        path: { type: string }
+        value: {}
+    LocalSuggestionView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        artifactId: { type: string, format: uuid }
+        selectionPath: { type: string }
+        instruction: { type: string }
+        status: { enum: [open, accepted, ignored, stale] }
+        title: { type: string }
+        rationale: { type: string }
+        impact: { type: string }
+        risk: { enum: [R1, R2, R3] }
+        operations: { type: array, items: { $ref: "#/components/schemas/LocalSuggestionOperation" } }
+        before: { type: array }
+        after: { type: array }
+        baseDigest: { type: string }
+        currentDigest: { type: string }
+        changeSetId: { type: [string, "null"], format: uuid }
+        createdAt: { type: string, format: date-time }
+    LocalSuggestionAcceptResult:
+      type: object
+      properties:
+        suggestion: { $ref: "#/components/schemas/LocalSuggestionView" }
+        changeSet: { $ref: "#/components/schemas/ChangeSetDetail" }
+
+    ReleasePreflightView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        releaseId: { type: string, format: uuid }
+        status: { enum: [passed, blocked] }
+        checks:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              status: { enum: [passed, blocker] }
+              message: { type: string }
+        createdAt: { type: string, format: date-time }
+    TrafficRequest:
+      type: object
+      required: [trafficPercent]
+      properties:
+        trafficPercent: { type: integer, minimum: 1, maximum: 100 }
+        note: { type: string }
+    PauseRequest:
+      type: object
+      properties:
+        reason: { type: string }
+    HealthRequest:
+      type: object
+      properties:
+        errorRate: { type: number }
+        threshold: { type: number }
+        blockingEvents: { type: integer, minimum: 0 }
+        blockingThreshold: { type: integer, minimum: 1 }
+    ProcessInstanceCreateRequest:
+      type: object
+      required: [processKey]
+      properties:
+        processKey: { type: string }
+        releaseId: { type: string, format: uuid }
+        routingKey: { type: string }
+        currentNodeId: { type: string }
+        data: { type: object }
+        variables: { type: object }
+        definitionSource: { type: string, enum: [accepted, release], description: "Optional definition source; accepted uses current accepted designer parameters and pins their snapshot to the instance" }
+    ProcessInstanceView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        processKey: { type: string }
+        releaseId: { type: [string, "null"], format: uuid }
+        releaseVersion: { type: [integer, "null"] }
+        initiatorId: { type: [string, "null"], format: uuid }
+        currentNodeId: { type: [string, "null"] }
+        status: { type: string }
+        data: {}
+        variables: {}
+        finishedAt: { type: [string, "null"], format: date-time }
+        startedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ProcessInstanceFormView:
+      type: object
+      required: [formRef, title]
+      properties:
+        formRef: { type: string }
+        title: { type: string }
+        form: {}
+    ProcessInstanceDetailView:
+      type: object
+      required: [instance, processName, canWithdraw]
+      properties:
+        instance: { $ref: "#/components/schemas/ProcessInstanceView" }
+        processName: { type: string }
+        process: {}
+        forms:
+          type: array
+          items: { $ref: "#/components/schemas/ProcessInstanceFormView" }
+        canWithdraw: { type: boolean }
+        tasks:
+          type: array
+          items: { $ref: "#/components/schemas/RuntimeTaskView" }
+        timeline:
+          type: array
+          items: { $ref: "#/components/schemas/RuntimeTaskActionView" }
+    StartableProcessView:
+      type: object
+      required: [processKey, name]
+      properties:
+        processKey: { type: string }
+        name: { type: string }
+        releaseId: { type: [string, "null"], format: uuid }
+        releaseVersion: { type: [integer, "null"] }
+        startNodeId: { type: [string, "null"] }
+        firstTaskNodeId: { type: [string, "null"] }
+        firstTaskTitle: { type: [string, "null"] }
+        formRef: { type: [string, "null"] }
+        form: {}
+        assigneeRoleId: { type: [string, "null"] }
+        assigneeKind: { type: [string, "null"], enum: [role, user, initiator, null] }
+    RuntimeViewColumn:
+      type: object
+      required: [fieldRef, label, format, sortable]
+      properties:
+        fieldRef: { type: string }
+        label: { type: string }
+        format: { type: string }
+        sortable: { type: boolean }
+    RuntimeViewFilter:
+      type: object
+      required: [id, fieldRef, label, control, options]
+      properties:
+        id: { type: string }
+        fieldRef: { type: string }
+        label: { type: string }
+        control: { type: string, enum: [text, select, date] }
+        options: { type: array, items: { type: string } }
+    RuntimeViewAction:
+      type: object
+      required: [id, label, kind]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        kind: { type: string }
+    RuntimeViewRow:
+      type: object
+      required: [instanceId, processKey, processName, status, startedAt, canWithdraw, values, maskedFields]
+      properties:
+        instanceId: { type: string, format: uuid }
+        processKey: { type: string }
+        processName: { type: string }
+        status: { type: string }
+        currentNodeId: { type: [string, "null"] }
+        startedAt: { type: [string, "null"], format: date-time }
+        canWithdraw: { type: boolean }
+        values: { type: object, additionalProperties: { type: string } }
+        maskedFields: { type: array, items: { type: string } }
+    MyApplicationsView:
+      type: object
+      required: [viewArtifactKey, viewTitle, viewKind, columns, filters, rowActions, page, pageSize, total, totalPages, rows, hiddenFields]
+      properties:
+        viewArtifactKey: { type: string }
+        viewTitle: { type: string }
+        viewKind: { type: string }
+        roleId: { type: [string, "null"] }
+        columns: { type: array, items: { $ref: "#/components/schemas/RuntimeViewColumn" } }
+        filters: { type: array, items: { $ref: "#/components/schemas/RuntimeViewFilter" } }
+        rowActions: { type: array, items: { $ref: "#/components/schemas/RuntimeViewAction" } }
+        sortFieldRef: { type: [string, "null"] }
+        sortDirection: { type: [string, "null"], enum: [asc, desc, null] }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, maximum: 10 }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 1 }
+        rows: { type: array, items: { $ref: "#/components/schemas/RuntimeViewRow" } }
+        hiddenFields: { type: array, items: { type: string } }
+    OpenTaskRow:
+      type: object
+      required: [taskId, instanceId, title, nodeId, assigneeKind, status, processKey, processName, overdue, values, maskedFields]
+      properties:
+        taskId: { type: string, format: uuid }
+        instanceId: { type: string, format: uuid }
+        title: { type: string }
+        nodeId: { type: string }
+        assigneeKind: { type: string }
+        assigneeRoleId: { type: [string, "null"] }
+        assigneeUserId: { type: [string, "null"], format: uuid }
+        status: { type: string }
+        instanceStatus: { type: [string, "null"] }
+        processKey: { type: string }
+        processName: { type: string }
+        dueAt: { type: [string, "null"], format: date-time }
+        overdue: { type: boolean }
+        createdAt: { type: [string, "null"], format: date-time }
+        values: { type: object, additionalProperties: { type: string } }
+        maskedFields: { type: array, items: { type: string } }
+        groupId: { type: [string, "null"], format: uuid, description: 会签/或签任务分组；单人审批为 null }
+        approvalMode: { type: [string, "null"], enum: [all, any, ratio, null], description: 分组审批策略：all 会签 / any 或签 / ratio 比例会签 }
+        approvedCount: { type: [integer, "null"], description: 分组内已同意人数 }
+        totalTasks: { type: [integer, "null"], description: 分组内待办总数 }
+    OpenTasksView:
+      type: object
+      required: [viewArtifactKey, viewTitle, viewKind, columns, filters, rowActions, page, pageSize, total, totalPages, rows, hiddenFields]
+      properties:
+        viewArtifactKey: { type: string }
+        viewTitle: { type: string }
+        viewKind: { type: string }
+        roleId: { type: [string, "null"] }
+        columns: { type: array, items: { $ref: "#/components/schemas/RuntimeViewColumn" } }
+        filters: { type: array, items: { $ref: "#/components/schemas/RuntimeViewFilter" } }
+        rowActions: { type: array, items: { $ref: "#/components/schemas/RuntimeViewAction" } }
+        sortFieldRef: { type: [string, "null"] }
+        sortDirection: { type: [string, "null"], enum: [asc, desc, null] }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, maximum: 10 }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 1 }
+        rows: { type: array, items: { $ref: "#/components/schemas/OpenTaskRow" } }
+        hiddenFields: { type: array, items: { type: string } }
+    DoneTaskRow:
+      type: object
+      required: [taskId, instanceId, title, nodeId, status, processKey, processName, values, maskedFields]
+      properties:
+        taskId: { type: string, format: uuid }
+        instanceId: { type: string, format: uuid }
+        title: { type: string }
+        nodeId: { type: string }
+        status: { type: string, description: runtime_task status (completed or rejected) }
+        decision: { type: [string, "null"], enum: [approved, rejected, null] }
+        instanceStatus: { type: [string, "null"] }
+        processKey: { type: string }
+        processName: { type: string }
+        completedAt: { type: [string, "null"], format: date-time }
+        values: { type: object, additionalProperties: { type: string } }
+        maskedFields: { type: array, items: { type: string } }
+    DoneTasksView:
+      type: object
+      required: [viewArtifactKey, viewTitle, viewKind, columns, filters, rowActions, page, pageSize, total, totalPages, rows, hiddenFields]
+      properties:
+        viewArtifactKey: { type: string }
+        viewTitle: { type: string }
+        viewKind: { type: string }
+        roleId: { type: [string, "null"] }
+        columns: { type: array, items: { $ref: "#/components/schemas/RuntimeViewColumn" } }
+        filters: { type: array, items: { $ref: "#/components/schemas/RuntimeViewFilter" } }
+        rowActions: { type: array, items: { $ref: "#/components/schemas/RuntimeViewAction" } }
+        sortFieldRef: { type: [string, "null"] }
+        sortDirection: { type: [string, "null"], enum: [asc, desc, null] }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, maximum: 10 }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 1 }
+        rows: { type: array, items: { $ref: "#/components/schemas/DoneTaskRow" } }
+        hiddenFields: { type: array, items: { type: string } }
+    DoneViewScaffold:
+      type: object
+      required: [artifactId, artifactKey, revisionNo, created]
+      properties:
+        artifactId: { type: string, format: uuid }
+        artifactKey: { type: string }
+        revisionNo: { type: integer }
+        created: { type: boolean, description: true when a new .done view artifact was created; false when an existing one was returned }
+    MigrationPreflightRequest:
+      type: object
+      required: [targetReleaseId]
+      properties:
+        targetReleaseId: { type: string, format: uuid }
+        instanceIds: { type: array, items: { type: string, format: uuid } }
+    MigrationItem:
+      type: object
+      properties:
+        instanceId: { type: string, format: uuid }
+        eligible: { type: boolean }
+        reason: { type: [string, "null"] }
+        fromReleaseId: { type: [string, "null"], format: uuid }
+        fromVersion: { type: [integer, "null"] }
+        toReleaseId: { type: string, format: uuid }
+    InstanceMigrationView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        targetReleaseId: { type: string, format: uuid }
+        status: { enum: [preflight, migrated, failed] }
+        eligibleCount: { type: integer }
+        ineligibleCount: { type: integer }
+        results: { type: array, items: { $ref: "#/components/schemas/MigrationItem" } }
+        createdAt: { type: string, format: date-time }
+        executedAt: { type: [string, "null"], format: date-time }
+    AssistantAssistRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind: { enum: [field_suggestion, task_summary, answer, next_action] }
+        taskId: { type: string }
+        taskRevision: { type: integer }
+        formArtifactId: { type: string, format: uuid }
+        instanceId: { type: string, format: uuid }
+        values: { type: object }
+        roleIds: { type: array, items: { type: string } }
+        actorId: { type: string }
+        departmentId: { type: string }
+        question: { type: string }
+        dataClassification: { type: string }
+        unavailableProviders: { type: array, items: { type: string } }
+    AssistantResponse:
+      type: object
+      properties:
+        suggestionId: { type: [string, "null"], format: uuid }
+        kind: { type: string }
+        status: { type: string }
+        degraded: { type: boolean }
+        message: { type: string }
+        content: {}
+        citations: {}
+        taskRevision: { type: [integer, "null"] }
+        traceId: { type: string }
+        createdAt: { type: string, format: date-time }
+    AssistantFeedbackRequest:
+      type: object
+      required: [result]
+      properties:
+        result: { enum: [helpful, inaccurate, missing_evidence, other] }
+        reasonCode: { type: string }
+        note: { type: string }
+    AssistantFeedbackView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        suggestionId: { type: string, format: uuid }
+        result: { type: string }
+        reasonCode: { type: [string, "null"] }
+        note: { type: [string, "null"] }
+        actorId: { type: string }
+        createdAt: { type: string, format: date-time }
+    EvaluationSetCreateRequest:
+      type: object
+      required: [setKey, version, samples]
+      properties:
+        projectId: { type: string, format: uuid }
+        setKey: { type: string }
+        version: { type: string }
+        samples: { type: array, items: { type: object } }
+    EvaluationSetView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: [string, "null"], format: uuid }
+        setKey: { type: string }
+        version: { type: string }
+        digest: { type: string }
+        sampleCount: { type: integer }
+        safetyCases: { type: integer }
+        criticalCases: { type: integer }
+        createdAt: { type: string, format: date-time }
+    EvaluationSetRunRequest:
+      type: object
+      required: [outputs]
+      properties:
+        outputs: { type: object, additionalProperties: { type: string } }
+        modelVersion: { type: string }
+        promptVersion: { type: string }
+        irVersion: { type: string }
+        engineVersion: { type: string }
+    EvaluationSetRunView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        setId: { type: string, format: uuid }
+        modelVersion: { type: string }
+        promptVersion: { type: string }
+        irVersion: { type: string }
+        engineVersion: { type: string }
+        evaluatorVersion: { type: string }
+        total: { type: integer }
+        passed: { type: integer }
+        score: { type: number }
+        criticalFailed: { type: integer }
+        safetyFailed: { type: integer }
+        gatePassed: { type: boolean }
+        regressionBlocked: { type: boolean }
+        baselineRunId: { type: [string, "null"], format: uuid }
+        results: { type: array, items: { type: object } }
+        traceId: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    DemoSessionIssueRequest:
+      type: object
+      required: [userId]
+      properties:
+        userId: { type: string, format: uuid }
+    DemoSessionView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+        roles: { type: array, items: { type: string } }
+    DemoIdentity:
+      type: object
+      properties:
+        userId: { type: string, format: uuid }
+        roles: { type: array, items: { type: string } }
+    AuthMeView:
+      type: object
+      properties:
+        tenantId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        authMode: { enum: [oidc, session, demo-default, public] }
+
+    LowcodeProjectionView:
+      type: object
+      properties:
+        revisionId: { type: string, format: uuid }
+        artifactId: { type: string, format: uuid }
+        artifactKey: { type: string }
+        revisionNo: { type: integer }
+        kind: { type: string }
+        digest: { type: string }
+        status: { type: string }
+        builtAt: { type: string, format: date-time }
+    LowcodeProjectionRebuildResult:
+      type: object
+      properties:
+        inspected: { type: integer }
+        projected: { type: integer }
+
+    RuntimeTaskView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        instanceId: { type: string, format: uuid }
+        releaseId: { type: [string, "null"], format: uuid }
+        nodeId: { type: string }
+        formRef: { type: [string, "null"] }
+        title: { type: string }
+        assigneeKind: { enum: [user, role, initiator] }
+        assigneeRoleId: { type: [string, "null"] }
+        assigneeUserId: { type: [string, "null"], format: uuid }
+        status: { enum: [open, completed, rejected, cancelled] }
+        decision: { type: [string, "null"] }
+        dueAt: { type: [string, "null"], format: date-time }
+        overdue: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: [string, "null"], format: date-time }
+        groupId: { type: [string, "null"], format: uuid, description: 会签/或签任务分组；单人审批为 null }
+        approvalMode: { type: [string, "null"], enum: [all, any, ratio, null], description: 分组审批策略：all 会签 / any 或签 / ratio 比例会签 }
+        approvedCount: { type: [integer, "null"], description: 分组内已同意人数 }
+        totalTasks: { type: [integer, "null"], description: 分组内待办总数 }
+    RuntimeTaskDetail:
+      type: object
+      properties:
+        task: { $ref: "#/components/schemas/RuntimeTaskView" }
+        instanceId: { type: string, format: uuid }
+        initiatorId: { type: [string, "null"], format: uuid }
+        instanceStatus: { type: string }
+        data: {}
+        variables: {}
+        form: {}
+        formState: { $ref: "#/components/schemas/FormEvaluationResult" }
+        allowedActions: { type: array, items: { type: string } }
+        canWithdraw: { type: boolean }
+    RuntimeTaskActionRequest:
+      type: object
+      required: [action]
+      properties:
+        action: { enum: [approve, reject, transfer] }
+        comment: { type: string }
+        toUserId: { type: string, format: uuid }
+        data: { type: object }
+        variables: { type: object }
+    RuntimeTaskActionView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        instanceId: { type: string, format: uuid }
+        taskId: { type: [string, "null"], format: uuid }
+        actorId: { type: string, format: uuid }
+        action: { type: string }
+        comment: { type: [string, "null"] }
+        data: {}
+        variables: {}
+        result: {}
+        createdAt: { type: string, format: date-time }
+    RuntimeReasonRequest:
+      type: object
+      properties:
+        reason: { type: string }
+    RuntimeNotificationView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        instanceId: { type: string, format: uuid }
+        taskId: { type: [string, "null"], format: uuid }
+        recipientRoleId: { type: [string, "null"] }
+        recipientUserId: { type: [string, "null"], format: uuid }
+        kind: { type: string }
+        title: { type: string }
+        message: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: [string, "null"], format: date-time }
+    RuntimeRoleAssignmentView:
+      type: object
+      properties:
+        userId: { type: string, format: uuid }
+        roleId: { type: string }
+        grantedAt: { type: string, format: date-time }
+    RuntimeRoleGrantRequest:
+      type: object
+      required: [userId, roleId]
+      properties:
+        userId: { type: string, format: uuid }
+        roleId: { type: string }
+
+    TestCaseGenerateRequest:
+      type: object
+      properties:
+        appSpecId: { type: string, format: uuid }
+    TestCaseGenerationResult:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid }
+        appSpecId: { type: string, format: uuid }
+        generated: { type: integer }
+        reused: { type: integer }
+        cases: { type: array, items: { type: object } }
+    AutoFixResult:
+      type: object
+      properties:
+        changeSetId: { type: string, format: uuid }
+        beforeStatus: { type: string }
+        afterStatus: { type: string }
+        appliedFixes: { type: array, items: { type: object } }
+        remainingBlockers: { type: array, items: { type: string } }
+    AgentRunCreateRequest:
+      type: object
+      required: [scopeId, changeSetId]
+      properties:
+        kind: { type: string }
+        scopeId: { type: string, format: uuid }
+        changeSetId: { type: string, format: uuid }
+        instruction: { type: string }
+        maxToolCalls: { type: integer, minimum: 1, maximum: 50 }
+    AgentRunView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        kind: { type: string }
+        state: { type: string }
+        scopeId: { type: [string, "null"], format: uuid }
+        budget: {}
+        input: {}
+        result: {}
+        createdBy: { type: string, format: uuid }
+        traceId: { type: string }
+        startedAt: { type: [string, "null"], format: date-time }
+        finishedAt: { type: [string, "null"], format: date-time }
+        errorCode: { type: [string, "null"] }
+        errorDetail: {}
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AgentCheckpointView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        digest: { type: string }
+        state: {}
+        createdAt: { type: string, format: date-time }
+    AgentToolCallView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        toolKey: { type: string }
+        effect: { type: string }
+        requestDigest: { type: string }
+        responseDigest: { type: [string, "null"] }
+        status: { type: string }
+        durationMs: { type: [integer, "null"] }
+        createdAt: { type: string, format: date-time }
+    AgentRunDetail:
+      type: object
+      properties:
+        run: { $ref: "#/components/schemas/AgentRunView" }
+        checkpoints: { type: array, items: { $ref: "#/components/schemas/AgentCheckpointView" } }
+        toolCalls: { type: array, items: { $ref: "#/components/schemas/AgentToolCallView" } }
+    ModelInvocationRequest:
+      type: object
+      required: [purpose, input]
+      properties:
+        purpose: { type: string }
+        dataClassification: { type: string }
+        input: { type: string }
+        projectId: { type: [string, "null"], format: uuid }
+        unavailableProviders: { type: array, items: { type: string } }
+        model: { type: string }
+        maxTokens: { type: integer }
+        temperature: { type: number }
+    ModelInvocationResult:
+      type: object
+      properties:
+        policyVersion: { type: string }
+        purpose: { type: string }
+        dataClassification: { type: string }
+        providerId: { type: [string, "null"] }
+        model: { type: [string, "null"] }
+        content: { type: [string, "null"] }
+        finishReason: { type: [string, "null"] }
+        promptTokens: { type: [integer, "null"] }
+        completionTokens: { type: [integer, "null"] }
+        redacted: { type: boolean }
+        fallbackUsed: { type: boolean }
+        manualOnly: { type: boolean }
+        reason: { type: string }
+        attempts: { type: array, items: { type: object } }
+        failedProviders: { type: array, items: { type: string } }
+        traceId: { type: string }
+        durationMs: { type: integer }
+
+    ReleaseArtifactChange:
+      type: object
+      properties:
+        artifactKey: { type: string }
+        kind: { type: string }
+        fromRevisionNo: { type: [integer, "null"] }
+        toRevisionNo: { type: [integer, "null"] }
+        changeType: { type: string }
+    ReleaseNotes:
+      type: object
+      properties:
+        releaseId: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        versionNo: { type: integer }
+        previousVersionNo: { type: [integer, "null"] }
+        title: { type: string }
+        summary: { type: string }
+        changes: { type: array, items: { $ref: "#/components/schemas/ReleaseArtifactChange" } }
+        risks: { type: array, items: { type: string } }
+        testEvidence: { type: array, items: { type: string } }
+        rollbackPlan: { type: string }
+        preflightStatus: { type: string }
+        generatedAt: { type: string, format: date-time }
+    ReleaseImpact:
+      type: object
+      properties:
+        releaseId: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        previousVersionNo: { type: [integer, "null"] }
+        totalArtifacts: { type: integer }
+        changedArtifacts: { type: integer }
+        runningInstancesOnRelease: { type: integer }
+        runningInstancesOnPrevious: { type: integer }
+        openTasksOnRelease: { type: integer }
+        scheduledTimersOnRelease: { type: integer }
+        warnings: { type: array, items: { type: string } }
+        generatedAt: { type: string, format: date-time }
+    RollbackImpact:
+      type: object
+      properties:
+        releaseId: { type: string, format: uuid }
+        targetReleaseId: { type: string, format: uuid }
+        targetVersion: { type: [integer, "null"] }
+        runningInstancesOnCurrent: { type: integer }
+        runningInstancesOnTarget: { type: integer }
+        openTasksOnCurrent: { type: integer }
+        scheduledTimersOnCurrent: { type: integer }
+        instancesRemainPinned: { type: boolean }
+        warnings: { type: array, items: { type: string } }
+        generatedAt: { type: string, format: date-time }
+    ReleaseApprovalRequest:
+      type: object
+      properties:
+        note: { type: string }
+    ReleaseApprovalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { enum: [approve, reject] }
+        note: { type: string }
+    ReleaseApprovalView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        releaseId: { type: string, format: uuid }
+        status: { enum: [pending, approved, rejected, cancelled] }
+        requestedBy: { type: string, format: uuid }
+        requestedAt: { type: string, format: date-time }
+        decidedBy: { type: [string, "null"], format: uuid }
+        decidedAt: { type: [string, "null"], format: date-time }
+        decisionNote: { type: [string, "null"] }
+        consumedAt: { type: [string, "null"], format: date-time }
+        summary: {}
+    ReleaseRoutingRequest:
+      type: object
+      properties:
+        routingKey: { type: string }
+    ReleaseRoutingDecision:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid }
+        routingKey: { type: string }
+        releaseId: { type: string, format: uuid }
+        releaseVersion: { type: [integer, "null"] }
+        deploymentId: { type: [string, "null"], format: uuid }
+        deploymentStatus: { type: string }
+        releaseStatus: { type: string }
+        trafficPercent: { type: integer }
+        bucket: { type: [integer, "null"] }
+        fallbackUsed: { type: boolean }
+        reason: { type: string }
+
+    AuditExportView:
+      type: object
+      properties:
+        sealId: { type: string, format: uuid }
+        eventCount: { type: integer }
+        rootHash: { type: string }
+        sealedAt: { type: string, format: date-time }
+        events: { type: array, items: { type: object } }
+    AuditSealView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        eventCount: { type: integer }
+        rootHash: { type: string }
+        sealedAt: { type: string, format: date-time }
+        createdBy: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+    AuditVerifyResult:
+      type: object
+      properties:
+        sealId: { type: string, format: uuid }
+        valid: { type: boolean }
+        storedRootHash: { type: string }
+        recomputedRootHash: { type: string }
+        storedEventCount: { type: integer }
+        currentEventCount: { type: integer }
+    DataFieldClassification:
+      type: object
+      properties:
+        artifactKey: { type: string }
+        fieldId: { type: string }
+        fieldKey: { type: string }
+        label: { type: string }
+        classification: { enum: [public, internal, sensitive, restricted] }
+        reason: { type: string }
+    DataClassificationView:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid }
+        fieldCount: { type: integer }
+        counts: { type: object }
+        fields: { type: array, items: { $ref: "#/components/schemas/DataFieldClassification" } }
+    MaskPreviewRequest:
+      type: object
+      required: [values]
+      properties:
+        values: { type: object }
+    MaskedField:
+      type: object
+      properties:
+        fieldKey: { type: string }
+        classification: { type: string }
+        masked: { type: boolean }
+    MaskPreviewView:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid }
+        originalDigest: { type: string }
+        maskedValues: { type: object }
+        maskedFields: { type: array, items: { $ref: "#/components/schemas/MaskedField" } }
+    DataSubjectRequestCreate:
+      type: object
+      required: [subjectUserId, kind]
+      properties:
+        subjectUserId: { type: string, format: uuid }
+        kind: { enum: [export, delete, withdraw_consent] }
+        reason: { type: string }
+    DataSubjectRequestView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        subjectUserId: { type: string, format: uuid }
+        kind: { type: string }
+        status: { type: string }
+        reason: { type: [string, "null"] }
+        requestedBy: { type: string, format: uuid }
+        requestedAt: { type: string, format: date-time }
+        executedBy: { type: [string, "null"], format: uuid }
+        executedAt: { type: [string, "null"], format: date-time }
+        result: {}
+    ObservabilityAlert:
+      type: object
+      properties:
+        code: { type: string }
+        severity: { type: string }
+        message: { type: string }
+        value: { type: [string, "null"] }
+    ObservabilityOverview:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        request: { type: object }
+        business: { type: object }
+        alerts: { type: array, items: { $ref: "#/components/schemas/ObservabilityAlert" } }
+
+    ProjectMemoryRequest:
+      type: object
+      required: [kind, title, content, sourceRef]
+      properties:
+        kind: { enum: [decision, term, constraint] }
+        title: { type: string, maxLength: 200 }
+        content: { type: string }
+        sourceRef: { type: string }
+        expiresAt: { type: [string, "null"], format: date-time }
+    ProjectMemoryView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        kind: { type: string }
+        title: { type: string }
+        content: { type: string }
+        sourceRef: { type: string }
+        status: { enum: [proposed, confirmed, expired] }
+        createdBy: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedBy: { type: string, format: uuid }
+        updatedAt: { type: string, format: date-time }
+        confirmedBy: { type: [string, "null"], format: uuid }
+        confirmedAt: { type: [string, "null"], format: date-time }
+        expiresAt: { type: [string, "null"], format: date-time }
+    AiBudgetUpdate:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        monthlyBudgetMicros: { type: integer, minimum: 0 }
+        warningPercent: { type: integer, minimum: 1, maximum: 100 }
+        maxConcurrentAgentRuns: { type: integer, minimum: 1 }
+        inputPriceMicrosPerMillion: { type: integer, minimum: 0 }
+        outputPriceMicrosPerMillion: { type: integer, minimum: 0 }
+        reason: { type: string }
+    AiBudgetPolicyView:
+      type: object
+      properties:
+        projectId: { type: string, format: uuid }
+        configured: { type: boolean }
+        enabled: { type: boolean }
+        monthlyBudgetMicros: { type: integer }
+        warningPercent: { type: integer }
+        maxConcurrentAgentRuns: { type: integer }
+        inputPriceMicrosPerMillion: { type: integer }
+        outputPriceMicrosPerMillion: { type: integer }
+        updatedAt: { type: [string, "null"], format: date-time }
+        updatedBy: { type: [string, "null"], format: uuid }
+    AiBudgetSummary:
+      type: object
+      properties:
+        usedMicros: { type: integer }
+        remainingMicros: { type: integer }
+        usedPercent: { type: number }
+        status: { enum: [disabled, ok, warning, exceeded] }
+        activeAgentRuns: { type: integer }
+        alerts: { type: array, items: { type: string } }
+    AiBudgetOverview:
+      type: object
+      properties:
+        policy: { $ref: "#/components/schemas/AiBudgetPolicyView" }
+        summary: { $ref: "#/components/schemas/AiBudgetSummary" }
+    AiBudgetAdjustment:
+      type: object
+      required: [amountMicros, reason]
+      properties:
+        amountMicros: { type: integer }
+        reason: { type: string }
+    AiSpendEntryView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { enum: [model_invocation, manual_adjustment] }
+        amountMicros: { type: integer }
+        promptTokens: { type: [integer, "null"] }
+        completionTokens: { type: [integer, "null"] }
+        provider: { type: [string, "null"] }
+        model: { type: [string, "null"] }
+        referenceId: { type: [string, "null"] }
+        reason: { type: [string, "null"] }
+        createdBy: { type: string, format: uuid }
+        occurredAt: { type: string, format: date-time }

@@ -1,0 +1,79 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "PermissionPolicy",
+  "appSpecRef": "appspec.leave@1.0",
+  "spec": {
+    "roles": [
+      {
+        "id": "role.employee",
+        "name": "员工"
+      },
+      {
+        "id": "role.department_manager",
+        "name": "部门经理"
+      },
+      {
+        "id": "role.director",
+        "name": "总监"
+      }
+    ],
+    "grants": [
+      {
+        "id": "grant.leave.own",
+        "roleId": "role.employee",
+        "resource": {
+          "kind": "entity",
+          "id": "entity.leave_request"
+        },
+        "actions": [
+          "read",
+          "create",
+          "submit"
+        ],
+        "fieldRules": [
+          {
+            "fieldRef": "field.leave.reason",
+            "access": "write"
+          },
+          {
+            "fieldRef": "field.leave.attachment",
+            "access": "write"
+          }
+        ],
+        "rowFilter": {
+          "op": "eq",
+          "left": {
+            "var": "record.submitter"
+          },
+          "right": {
+            "var": "actor.id"
+          }
+        }
+      },
+      {
+        "id": "grant.leave.manager",
+        "roleId": "role.department_manager",
+        "resource": {
+          "kind": "entity",
+          "id": "entity.leave_request"
+        },
+        "actions": [
+          "read",
+          "approve"
+        ]
+      },
+      {
+        "id": "grant.leave.director",
+        "roleId": "role.director",
+        "resource": {
+          "kind": "entity",
+          "id": "entity.leave_request"
+        },
+        "actions": [
+          "read",
+          "approve"
+        ]
+      }
+    ]
+  }
+}

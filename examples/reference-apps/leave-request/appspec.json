@@ -1,0 +1,146 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "AppSpec",
+  "spec": {
+    "requirementRef": "REQ-LEAVE-001",
+    "outcome": {
+      "goal": "员工可提交请假申请并由部门经理审批；超过三天的请假增加总监审批",
+      "kpis": [
+        {
+          "id": "KPI-LEAVE-1",
+          "statement": "请假申请在一个工作日内完成首轮审批"
+        }
+      ]
+    },
+    "scope": {
+      "in": [
+        "年假、病假、事假申请与审批",
+        "待我审批"
+      ],
+      "out": [
+        "薪资核算与考勤系统对接"
+      ]
+    },
+    "actors": [
+      {
+        "id": "role.employee",
+        "name": "员工",
+        "kind": "internal"
+      },
+      {
+        "id": "role.department_manager",
+        "name": "部门经理",
+        "kind": "internal"
+      },
+      {
+        "id": "role.director",
+        "name": "总监",
+        "kind": "internal"
+      }
+    ],
+    "data": {
+      "entities": [
+        {
+          "id": "entity.leave_request",
+          "name": "请假申请",
+          "fields": [
+            {
+              "id": "field.leave.type",
+              "key": "leaveType",
+              "label": "请假类型",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "annual",
+                  "label": "年假"
+                },
+                {
+                  "value": "sick",
+                  "label": "病假"
+                },
+                {
+                  "value": "personal",
+                  "label": "事假"
+                }
+              ]
+            },
+            {
+              "id": "field.leave.start",
+              "key": "startDate",
+              "label": "开始日期",
+              "type": "date",
+              "required": true
+            },
+            {
+              "id": "field.leave.end",
+              "key": "endDate",
+              "label": "结束日期",
+              "type": "date",
+              "required": true
+            },
+            {
+              "id": "field.leave.days",
+              "key": "days",
+              "label": "请假天数",
+              "type": "number",
+              "required": true,
+              "min": 1
+            },
+            {
+              "id": "field.leave.reason",
+              "key": "reason",
+              "label": "请假事由",
+              "type": "textarea",
+              "required": true
+            },
+            {
+              "id": "field.leave.attachment",
+              "key": "attachment",
+              "label": "证明附件",
+              "type": "attachment",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "permissions": [
+      {
+        "id": "perm.leave.employee",
+        "roleId": "role.employee",
+        "actions": [
+          "read",
+          "create",
+          "submit"
+        ],
+        "rowScope": "own"
+      },
+      {
+        "id": "perm.leave.manager",
+        "roleId": "role.department_manager",
+        "actions": [
+          "read",
+          "approve"
+        ],
+        "rowScope": "assigned"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "AC-LEAVE-1",
+        "statement": "请假天数达到三天时必须增加总监审批",
+        "priority": "P0",
+        "requirementRef": "REQ-LEAVE-001"
+      },
+      {
+        "id": "AC-LEAVE-2",
+        "statement": "员工只能看到自己的申请",
+        "priority": "P0",
+        "requirementRef": "REQ-LEAVE-002"
+      }
+    ],
+    "assumptions": [],
+    "openIssues": []
+  }
+}

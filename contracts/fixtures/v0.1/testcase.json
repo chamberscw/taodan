@@ -1,0 +1,46 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "appSpecRef": "appspec.expense@1.2",
+  "kind": "TestCase",
+  "spec": {
+    "expect": {
+      "findings": [],
+      "outcomes": {
+        "requiresGm": true
+      },
+      "tasks": [
+        {
+          "assigneeRoleId": "role.department_manager",
+          "count": 1,
+          "nodeId": "manager_approval"
+        }
+      ]
+    },
+    "id": "test.amount.threshold",
+    "identity": {
+      "roleIds": [
+        "role.purchase_specialist"
+      ],
+      "userId": "user.demo.manager"
+    },
+    "input": {
+      "amount": "50000.00",
+      "expenseType": "goods"
+    },
+    "kind": "boundary",
+    "name": "五万元阈值边界",
+    "requirementRefs": [
+      "REQ-002"
+    ],
+    "steps": [
+      {
+        "action": "submitForm",
+        "formRef": "form.expense.purchase"
+      },
+      {
+        "action": "expectTask",
+        "nodeId": "manager_approval"
+      }
+    ]
+  }
+}

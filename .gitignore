@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.gradle/
+build/
+**/node_modules/
+**/.next/
+out/
+*.log
+*.zip
+src/main/resources/db/migration/*.tmp
+**/tsconfig.tsbuildinfo
+.idea/
+data/

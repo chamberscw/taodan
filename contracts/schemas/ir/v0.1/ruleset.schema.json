@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loom.dev/schemas/ir/v0.1/ruleset.schema.json",
+  "title": "LoomAI IR v0.1 RuleSet",
+  "$ref": "loom-ir.schema.json#/$defs/RuleSet"
+}

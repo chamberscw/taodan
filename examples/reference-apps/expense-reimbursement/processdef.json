@@ -1,0 +1,92 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "appSpecRef": "appspec.expense@1.2",
+  "kind": "ProcessDef",
+  "spec": {
+    "flows": [
+      {
+        "from": "start",
+        "id": "f1",
+        "to": "manager_approval"
+      },
+      {
+        "from": "manager_approval",
+        "id": "f2",
+        "to": "gm_gateway"
+      },
+      {
+        "condition": {
+          "left": {
+            "var": "form.amount"
+          },
+          "op": "gte",
+          "right": {
+            "lit": "50000.00"
+          }
+        },
+        "from": "gm_gateway",
+        "id": "f3",
+        "to": "gm_approval"
+      },
+      {
+        "from": "gm_gateway",
+        "id": "no_gm",
+        "to": "end"
+      },
+      {
+        "from": "gm_approval",
+        "id": "f5",
+        "to": "end"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "type": "startEvent"
+      },
+      {
+        "assignment": {
+          "kind": "role",
+          "roleId": "role.department_manager"
+        },
+        "formRef": "form.expense.purchase",
+        "id": "manager_approval",
+        "name": "部门经理审批",
+        "type": "userTask"
+      },
+      {
+        "defaultFlow": "no_gm",
+        "id": "gm_gateway",
+        "type": "exclusiveGateway"
+      },
+      {
+        "assignment": {
+          "kind": "role",
+          "roleId": "role.general_manager"
+        },
+        "formRef": "form.expense.purchase",
+        "id": "gm_approval",
+        "name": "总经理审批",
+        "type": "userTask"
+      },
+      {
+        "id": "end",
+        "type": "endEvent"
+      }
+    ],
+    "processKey": "expense.purchase",
+    "timers": [
+      {
+        "attachedTo": "manager_approval",
+        "duration": "PT24H",
+        "id": "sla_manager_24h"
+      }
+    ],
+    "variables": [
+      {
+        "key": "requiresGm",
+        "type": "boolean"
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "ProcessDef",
+  "appSpecRef": "appspec.leave@1.0",
+  "spec": {
+    "processKey": "leave.request",
+    "variables": [
+      {
+        "key": "requiresDirector",
+        "type": "boolean"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "type": "startEvent"
+      },
+      {
+        "id": "manager_approval",
+        "type": "userTask",
+        "name": "部门经理审批",
+        "assignment": {
+          "kind": "role",
+          "roleId": "role.department_manager"
+        },
+        "formRef": "form.leave.request"
+      },
+      {
+        "id": "director_gateway",
+        "type": "exclusiveGateway",
+        "defaultFlow": "no_director"
+      },
+      {
+        "id": "director_approval",
+        "type": "userTask",
+        "name": "总监审批",
+        "assignment": {
+          "kind": "role",
+          "roleId": "role.director"
+        },
+        "formRef": "form.leave.request"
+      },
+      {
+        "id": "end",
+        "type": "endEvent"
+      }
+    ],
+    "flows": [
+      {
+        "id": "f1",
+        "from": "start",
+        "to": "manager_approval"
+      },
+      {
+        "id": "f2",
+        "from": "manager_approval",
+        "to": "director_gateway"
+      },
+      {
+        "id": "f3",
+        "from": "director_gateway",
+        "to": "director_approval",
+        "condition": {
+          "op": "gte",
+          "left": {
+            "var": "form.days"
+          },
+          "right": {
+            "lit": "3"
+          }
+        }
+      },
+      {
+        "id": "no_director",
+        "from": "director_gateway",
+        "to": "end"
+      },
+      {
+        "id": "f5",
+        "from": "director_approval",
+        "to": "end"
+      }
+    ],
+    "timers": [
+      {
+        "id": "sla_manager",
+        "attachedTo": "manager_approval",
+        "duration": "PT24H"
+      }
+    ]
+  }
+}

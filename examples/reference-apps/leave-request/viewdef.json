@@ -1,0 +1,50 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "ViewDef",
+  "appSpecRef": "appspec.leave@1.0",
+  "spec": {
+    "title": "我的请假申请",
+    "kind": "list",
+    "dataSource": {
+      "entityId": "entity.leave_request"
+    },
+    "columns": [
+      {
+        "fieldRef": "field.leave.type",
+        "label": "请假类型",
+        "format": "badge"
+      },
+      {
+        "fieldRef": "field.leave.start",
+        "label": "开始日期",
+        "format": "date"
+      },
+      {
+        "fieldRef": "field.leave.days",
+        "label": "请假天数",
+        "format": "number",
+        "sortable": true
+      }
+    ],
+    "filters": [
+      {
+        "id": "filter.leave.type",
+        "fieldRef": "field.leave.type",
+        "label": "请假类型",
+        "control": "select"
+      }
+    ],
+    "sort": [
+      {
+        "fieldRef": "field.leave.start",
+        "direction": "desc"
+      }
+    ],
+    "roleBindings": [
+      {
+        "roleId": "role.employee",
+        "isDefault": true
+      }
+    ]
+  }
+}

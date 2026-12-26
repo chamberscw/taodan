@@ -1,0 +1,50 @@
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: loom-control
+  datasource:
+    url: ${LOOM_DB_URL:jdbc:mysql://localhost:3306/control?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${LOOM_DB_USER:loom}
+    password: ${LOOM_DB_PASSWORD:loom}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    enabled: ${LOOM_FLYWAY_ENABLED:true}
+    default-schema: control
+    schemas: control
+    locations: classpath:db/migration
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+loom:
+  demo-tenant-id: ${LOOM_DEMO_TENANT_ID:019b0000-0000-7000-8000-000000000001}
+  demo-actor-id: ${LOOM_DEMO_ACTOR_ID:019b0000-0000-7000-8000-000000000002}
+  storage:
+    root: ${LOOM_STORAGE_ROOT:./data/uploads}
+  identity:
+    # false keeps the local console working with the configured demo identity. Set true in any non-demo deployment.
+    require-auth: ${LOOM_IDENTITY_REQUIRE_AUTH:false}
+    demo-session-enabled: ${LOOM_IDENTITY_DEMO_SESSION_ENABLED:true}
+    session-ttl-seconds: ${LOOM_IDENTITY_SESSION_TTL_SECONDS:3600}
+    oidc:
+      # Set a JWKS URL to accept signed OIDC bearer tokens in addition to local dev sessions.
+      jwk-set-uri: ${LOOM_OIDC_JWK_SET_URI:}
+      issuer: ${LOOM_OIDC_ISSUER:}
+      audience: ${LOOM_OIDC_AUDIENCE:}
+      tenant-claim: ${LOOM_OIDC_TENANT_CLAIM:tenant_id}
+      user-claim: ${LOOM_OIDC_USER_CLAIM:sub}
+
+logging:
+  level:
+    root: INFO
+    org.jooq: WARN

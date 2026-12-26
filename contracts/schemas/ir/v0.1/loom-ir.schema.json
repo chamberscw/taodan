@@ -1,0 +1,1617 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loom.dev/schemas/ir/v0.1/loom-ir.schema.json",
+  "title": "LoomAI low-code IR v0.1",
+  "description": "Canonical JSON Schema 2020-12 documents for AppSpec, FormDef, ProcessDef, RuleSet, ViewDef, PermissionPolicy and TestCase. Contract version 0.1; generated client types live in apps/console/lib/contracts-ir.generated.ts.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/AppSpec"
+    },
+    {
+      "$ref": "#/$defs/FormDef"
+    },
+    {
+      "$ref": "#/$defs/ProcessDef"
+    },
+    {
+      "$ref": "#/$defs/RuleSet"
+    },
+    {
+      "$ref": "#/$defs/ViewDef"
+    },
+    {
+      "$ref": "#/$defs/PermissionPolicy"
+    },
+    {
+      "$ref": "#/$defs/TestCase"
+    }
+  ],
+  "$defs": {
+    "Provenance": {
+      "type": "object",
+      "required": [
+        "requirementRefs",
+        "basis"
+      ],
+      "properties": {
+        "requirementRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "basis": {
+          "enum": [
+            "explicit",
+            "inferred",
+            "assumption",
+            "template",
+            "manual"
+          ]
+        },
+        "assumptionRefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "sourceAppSpec": {
+          "type": "string"
+        },
+        "changeSetId": {
+          "type": "string"
+        },
+        "agentRunId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ValueExpr": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "var"
+          ],
+          "properties": {
+            "var": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "lit"
+          ],
+          "properties": {
+            "lit": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ConditionExpr": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "in",
+            "isNull",
+            "notNull",
+            "and",
+            "or",
+            "not"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/ValueExpr"
+        },
+        "right": {
+          "$ref": "#/$defs/ValueExpr"
+        },
+        "value": {
+          "$ref": "#/$defs/ValueExpr"
+        },
+        "values": {
+          "type": "array"
+        },
+        "args": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/ConditionExpr"
+          }
+        },
+        "arg": {
+          "$ref": "#/$defs/ConditionExpr"
+        }
+      },
+      "additionalProperties": true
+    },
+    "FieldType": {
+      "enum": [
+        "text",
+        "textarea",
+        "number",
+        "currency",
+        "date",
+        "select",
+        "user",
+        "department",
+        "attachment"
+      ]
+    },
+    "Option": {
+      "type": "object",
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Validator": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "expr": {
+          "$ref": "#/$defs/ConditionExpr"
+        },
+        "ruleRef": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "FieldDef": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "label",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "$ref": "#/$defs/FieldType"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "multiple": {
+          "type": "boolean"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "helpText": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "min": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "max": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Option"
+          }
+        },
+        "validators": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Validator"
+          }
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/ConditionExpr"
+        },
+        "readOnlyWhen": {
+          "$ref": "#/$defs/ConditionExpr"
+        },
+        "requiredWhen": {
+          "$ref": "#/$defs/ConditionExpr"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "FieldRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "AppSpec": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "AppSpec"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "outcome",
+            "scope",
+            "actors",
+            "data",
+            "permissions",
+            "acceptance"
+          ],
+          "properties": {
+            "outcome": {
+              "type": "object",
+              "required": [
+                "goal"
+              ],
+              "properties": {
+                "goal": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kpis": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "statement"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "statement": {
+                        "type": "string"
+                      },
+                      "measure": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            },
+            "scope": {
+              "type": "object",
+              "required": [
+                "in",
+                "out"
+              ],
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "out": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            },
+            "actors": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "internal",
+                      "external"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "data": {
+              "type": "object",
+              "required": [
+                "entities"
+              ],
+              "properties": {
+                "entities": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name",
+                      "fields"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "fields": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "$ref": "#/$defs/FieldDef"
+                        }
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            },
+            "process": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name",
+                  "kind"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "permissions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "roleId",
+                  "actions"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "roleId": {
+                    "type": "string"
+                  },
+                  "actions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fieldRefs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rowScope": {
+                    "enum": [
+                      "own",
+                      "assigned",
+                      "all"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "integrations": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "acceptance": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "statement",
+                  "priority",
+                  "requirementRef"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "statement": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "enum": [
+                      "P0",
+                      "P1",
+                      "P2"
+                    ]
+                  },
+                  "requirementRef": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "assumptions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "text",
+                  "status"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "open",
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "acceptedBy": {
+                    "type": "string"
+                  },
+                  "acceptedAt": {
+                    "type": "string"
+                  },
+                  "clarificationRef": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "openIssues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "question"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "clarificationId": {
+                    "type": "string"
+                  },
+                  "blocking": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "requirementRef": {
+              "type": "string"
+            },
+            "requirementId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "FormDef": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "appSpecRef",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "FormDef"
+        },
+        "appSpecRef": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "title",
+            "dataEntity",
+            "fields",
+            "layout",
+            "actions"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dataEntity": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/FieldDef"
+              }
+            },
+            "layout": {
+              "type": "object",
+              "required": [
+                "sections"
+              ],
+              "properties": {
+                "sections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "title",
+                      "fieldIds"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "fieldIds": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            },
+            "actions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "label",
+                  "kind"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "submit",
+                      "save",
+                      "withdraw"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "permissionPolicyRefs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Assignment": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "user",
+            "role",
+            "initiator"
+          ]
+        },
+        "userId": {
+          "type": "string"
+        },
+        "roleId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ProcessNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "startEvent",
+            "endEvent",
+            "userTask",
+            "exclusiveGateway"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "assignment": {
+          "$ref": "#/$defs/Assignment"
+        },
+        "formRef": {
+          "type": "string"
+        },
+        "defaultFlow": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ProcessDef": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "appSpecRef",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "ProcessDef"
+        },
+        "appSpecRef": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "processKey",
+            "nodes",
+            "flows"
+          ],
+          "properties": {
+            "processKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nodes": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 15,
+              "items": {
+                "$ref": "#/$defs/ProcessNode"
+              }
+            },
+            "flows": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "condition": {
+                    "$ref": "#/$defs/ConditionExpr"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "timers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "attachedTo",
+                  "duration"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "attachedTo": {
+                    "type": "string"
+                  },
+                  "duration": {
+                    "type": "string",
+                    "pattern": "^P(?=\\d|T\\d)(?:[0-9]+(?:\\.[0-9]+)?[YMWD])*(?:T[0-9]+(?:\\.[0-9]+)?[HMS])?$"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "type"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "text",
+                      "textarea",
+                      "number",
+                      "currency",
+                      "date",
+                      "select",
+                      "user",
+                      "department",
+                      "attachment",
+                      "boolean"
+                    ]
+                  },
+                  "initial": {}
+                },
+                "additionalProperties": true
+              }
+            },
+            "layout": {
+              "type": "object",
+              "description": "Optional designer canvas layout; coordinates only affect visual placement.",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "LR",
+                    "TB"
+                  ]
+                },
+                "positions": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "RuleSet": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "appSpecRef",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "RuleSet"
+        },
+        "appSpecRef": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "name",
+            "hitPolicy",
+            "inputs",
+            "outputs",
+            "rows"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "hitPolicy": {
+              "enum": [
+                "unique",
+                "first",
+                "collect"
+              ]
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "type"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "text",
+                      "textarea",
+                      "number",
+                      "currency",
+                      "date",
+                      "select",
+                      "user",
+                      "department",
+                      "attachment",
+                      "boolean"
+                    ]
+                  },
+                  "fieldRef": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "type"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "text",
+                      "textarea",
+                      "number",
+                      "currency",
+                      "date",
+                      "select",
+                      "user",
+                      "department",
+                      "attachment",
+                      "boolean"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "conditions",
+                  "outcomes"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "input",
+                        "op"
+                      ],
+                      "properties": {
+                        "input": {
+                          "type": "string"
+                        },
+                        "op": {
+                          "enum": [
+                            "eq",
+                            "ne",
+                            "gt",
+                            "gte",
+                            "lt",
+                            "lte",
+                            "in",
+                            "isNull",
+                            "notNull"
+                          ]
+                        },
+                        "value": {}
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "outcomes": {
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ViewDef": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "appSpecRef",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "ViewDef"
+        },
+        "appSpecRef": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "title",
+            "kind",
+            "dataSource",
+            "columns"
+          ],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "dataSource": {
+              "type": "object",
+              "required": [
+                "entityId"
+              ],
+              "properties": {
+                "entityId": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "fieldRef",
+                  "label"
+                ],
+                "properties": {
+                  "fieldRef": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "type": "string"
+                  },
+                  "sortable": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "fieldRef"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "fieldRef": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "control": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "sort": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "fieldRef",
+                  "direction"
+                ],
+                "properties": {
+                  "fieldRef": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "rowActions": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "roleBindings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "roleId"
+                ],
+                "properties": {
+                  "roleId": {
+                    "type": "string"
+                  },
+                  "isDefault": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "PermissionPolicy": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "appSpecRef",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "PermissionPolicy"
+        },
+        "appSpecRef": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "roles",
+            "grants"
+          ],
+          "properties": {
+            "roles": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "grants": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "roleId",
+                  "resource",
+                  "actions"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "roleId": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "entity",
+                          "view",
+                          "process",
+                          "field",
+                          "fieldGroup",
+                          "task"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "actions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "enum": [
+                        "read",
+                        "create",
+                        "update",
+                        "delete",
+                        "submit",
+                        "approve",
+                        "export"
+                      ]
+                    }
+                  },
+                  "fieldRules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "fieldRef",
+                        "access"
+                      ],
+                      "properties": {
+                        "fieldRef": {
+                          "type": "string"
+                        },
+                        "access": {
+                          "enum": [
+                            "read",
+                            "write",
+                            "none"
+                          ]
+                        },
+                        "mask": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "rowFilter": {
+                    "$ref": "#/$defs/ConditionExpr"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    },
+    "TestCase": {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "kind",
+        "appSpecRef",
+        "spec"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": "loom.dev/v1"
+        },
+        "kind": {
+          "const": "TestCase"
+        },
+        "appSpecRef": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "requirementRefs",
+            "identity",
+            "input",
+            "steps",
+            "expect"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "normal",
+                "boundary",
+                "exception",
+                "permission"
+              ]
+            },
+            "requirementRefs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "identity": {
+              "type": "object",
+              "required": [
+                "userId",
+                "roleIds"
+              ],
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "roleIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": true
+            },
+            "input": {
+              "type": "object"
+            },
+            "clock": {
+              "type": "string"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "submitForm",
+                      "approveTask",
+                      "advanceTime",
+                      "expectTask"
+                    ]
+                  },
+                  "formRef": {
+                    "type": "string"
+                  },
+                  "nodeId": {
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "advanceTime": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "expect": {
+              "type": "object",
+              "properties": {
+                "outcomes": {
+                  "type": "object"
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

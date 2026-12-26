@@ -1,0 +1,107 @@
+{
+  "apiVersion": "loom.dev/v1",
+  "kind": "AppSpec",
+  "spec": {
+    "requirementRef": "REQ-001",
+    "requirementId": "019b0000-0000-7000-8000-000000000101",
+    "outcome": {
+      "goal": "采购付款申请可提交、审批并可追踪",
+      "kpis": [
+        {
+          "id": "KPI-1",
+          "statement": "提交到首轮审批不超过 1 个工作日"
+        }
+      ]
+    },
+    "scope": {
+      "in": [
+        "采购付款申请、审批与待办"
+      ],
+      "out": [
+        "真实银行付款"
+      ]
+    },
+    "actors": [
+      {
+        "id": "role.purchase_specialist",
+        "name": "采购专员",
+        "kind": "internal"
+      },
+      {
+        "id": "role.department_manager",
+        "name": "部门经理",
+        "kind": "internal"
+      },
+      {
+        "id": "role.general_manager",
+        "name": "总经理",
+        "kind": "internal"
+      }
+    ],
+    "data": {
+      "entities": [
+        {
+          "id": "entity.expense_claim",
+          "name": "采购付款申请",
+          "fields": [
+            {
+              "id": "field.expense.amount",
+              "key": "amount",
+              "label": "付款金额",
+              "type": "currency",
+              "required": true
+            },
+            {
+              "id": "field.expense.type",
+              "key": "expenseType",
+              "label": "费用类型",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "goods",
+                  "label": "货款"
+                },
+                {
+                  "value": "service",
+                  "label": "服务费"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "permissions": [
+      {
+        "id": "perm.purchase_specialist",
+        "roleId": "role.purchase_specialist",
+        "actions": [
+          "create",
+          "submit",
+          "read"
+        ],
+        "rowScope": "own"
+      },
+      {
+        "id": "perm.manager",
+        "roleId": "role.department_manager",
+        "actions": [
+          "read",
+          "approve"
+        ],
+        "rowScope": "assigned"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "AC-1",
+        "statement": "申请金额达到五万元时必须增加总经理审批",
+        "priority": "P0",
+        "requirementRef": "REQ-001"
+      }
+    ],
+    "assumptions": [],
+    "openIssues": []
+  }
+}
